@@ -40,6 +40,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          export CARGO_TERM_COLOR=never
           pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
         working-directory: apps/app
         env:
@@ -53,7 +54,7 @@ jobs:
           {
             echo "## Build errors"
             echo '```'
-            grep -nE -B2 -A12 '^error(\[|:)|error: |panic|BUILD FAILED|failed to run custom build' build.log | head -150
+            sed -E 's/\x1b\[[0-9;]*m//g' build.log | grep -nE -A14 'error(\[E[0-9]+\])?:|panic|failed to run custom build|could not compile' | grep -v 'BUILD FAILED' | head -120
             echo '```'
             echo "Last lines:"
             echo '```'
