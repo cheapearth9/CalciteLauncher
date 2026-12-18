@@ -23,6 +23,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/app exec tauri ios init --ci || pnpm dlx @tauri-apps/cli@2 ios init --ci
         working-directory: .
+      - name: Use Modrinth's public API endpoints (compile-time config)
+        run: cp packages/app-lib/.env.prod packages/app-lib/.env
       - name: Make xcodebuild skip signing
         run: |
           mkdir -p "$HOME/bin"
