@@ -34,6 +34,14 @@ export async function login() {
 }
 
 /**
+ * Adds an offline ("cracked") account and makes it active.
+ * @param {string} name 3-16 chars: letters, numbers, underscore
+ */
+export async function add_offline_account(name) {
+	return await invoke('plugin:auth|add_offline_account', { name })
+}
+
+/**
  * Retrieves the default user
  * @return {Promise<UUID | undefined>}
  */

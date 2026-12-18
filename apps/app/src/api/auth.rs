@@ -12,6 +12,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             check_reachable,
             login,
+            add_offline_account,
             remove_user,
             get_default_user,
             set_default_user,
@@ -25,6 +26,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 pub async fn check_reachable() -> Result<()> {
     minecraft_auth::check_reachable().await?;
     Ok(())
+}
+
+#[tauri::command]
+pub async fn add_offline_account(name: String) -> Result<Credentials> {
+    Ok(minecraft_auth::add_offline_account(&name).await?)
 }
 
 /// Authenticate a user with Hydra - part 1

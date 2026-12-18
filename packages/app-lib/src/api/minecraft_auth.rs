@@ -51,6 +51,15 @@ pub async fn finish_login(
     Ok(credentials)
 }
 
+/// Adds an offline ("cracked") account and makes it the active account.
+#[tracing::instrument]
+pub async fn add_offline_account(name: &str) -> crate::Result<Credentials> {
+    let state = State::get().await?;
+    let credentials = Credentials::new_offline(name)?;
+    credentials.upsert(&state.pool).await?;
+    Ok(credentials)
+}
+
 #[tracing::instrument]
 pub async fn get_default_user() -> crate::Result<Option<uuid::Uuid>> {
     let state = State::get().await?;

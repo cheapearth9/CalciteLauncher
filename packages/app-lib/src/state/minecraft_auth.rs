@@ -456,7 +456,47 @@ fn needs_refresh(expires: DateTime<Utc>) -> bool {
     expires <= Utc::now() + Duration::minutes(5)
 }
 
+/// Marker stored in `refresh_token` for offline ("cracked") accounts.
+pub const OFFLINE_ACCOUNT_MARKER: &str = "calcite-offline";
+
+/// Vanilla's offline player UUID: MD5 of `OfflinePlayer:<name>` as a v3 UUID.
+fn offline_uuid(name: &str) -> Uuid {
+    use md_5::{Digest, Md5};
+    let hash: [u8; 16] = Md5::digest(format!("OfflinePlayer:{name}").as_bytes()).into();
+    uuid::Builder::from_md5_bytes(hash).into_uuid()
+}
+
 impl Credentials {
+    /// Creates an offline account. Works in singleplayer and on
+    /// offline-mode servers only; online-mode servers reject it.
+    pub fn new_offline(name: &str) -> crate::Result<Self> {
+        let name = name.trim();
+        if name.len() < 3
+            || name.len() > 16
+            || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        {
+            return Err(ErrorKind::InputError(
+                "Offline usernames must be 3-16 letters, numbers or underscores".to_string(),
+            )
+            .into());
+        }
+        Ok(Self {
+            offline_profile: MinecraftProfile {
+                id: offline_uuid(name),
+                name: name.to_string(),
+                ..MinecraftProfile::default()
+            },
+            access_token: "0".to_string(),
+            refresh_token: OFFLINE_ACCOUNT_MARKER.to_string(),
+            expires: Utc.with_ymd_and_hms(2100, 1, 1, 0, 0, 0).unwrap(),
+            active: true,
+        })
+    }
+
+    pub fn is_offline_account(&self) -> bool {
+        self.refresh_token == OFFLINE_ACCOUNT_MARKER
+    }
+
     /// Refreshes the authentication tokens for this user if they are expired, or
     /// very close to expiration.
     async fn refresh(
@@ -590,6 +630,9 @@ impl Credentials {
         &self,
         cache_intent: OnlineProfileCacheIntent,
     ) -> Option<Arc<MinecraftProfile>> {
+        if self.is_offline_account() {
+            return None;
+        }
         let max_age = cache_intent.max_age();
         let stale_profile = {
             let mut profile_cache = PROFILE_CACHE.lock().await;

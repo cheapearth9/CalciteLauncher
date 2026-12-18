@@ -166,6 +166,7 @@ modrinth-sandbox = { path = "packages/modrinth-sandbox" }
 modrinth-skin-rendering = { path = "packages/modrinth-skin-rendering" }
 modrinth-util = { path = "packages/modrinth-util" }
 muralpay = { path = "packages/muralpay" }
+md-5 = "0.11.0"
 murmur2 = "0.1.0"
 native-dialog = "0.9.7"
 neverbounce = { path = "packages/neverbounce" }

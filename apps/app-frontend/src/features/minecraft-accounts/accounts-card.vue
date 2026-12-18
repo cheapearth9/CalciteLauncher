@@ -9,6 +9,16 @@
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
+		<div class="flex gap-2">
+			<input
+				v-model="offlineName"
+				class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
+				maxlength="16"
+				placeholder="Offline username"
+				@keyup.enter="addOffline()"
+			/>
+			<Button :disabled="offlineName.trim().length < 3" @click="addOffline()">Offline</Button>
+		</div>
 	</div>
 	<Accordion
 		v-else
@@ -80,6 +90,16 @@
 					<PlusIcon />
 					{{ formatMessage(messages.addAccount) }}
 				</Button>
+				<div class="flex gap-2">
+					<input
+						v-model="offlineName"
+						class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
+						maxlength="16"
+						placeholder="Offline username"
+						@keyup.enter="addOffline()"
+					/>
+					<Button :disabled="offlineName.trim().length < 3" @click="addOffline()">Offline</Button>
+				</div>
 			</div>
 		</div>
 	</Accordion>
@@ -110,6 +130,7 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { handleSevereError } from '@/composables/use-error.js'
 import {
 	get_default_user,
+	add_offline_account,
 	login as login_flow,
 	remove_user,
 	set_default_user,
@@ -240,6 +261,17 @@ async function login() {
 	}
 
 	loginDisabled.value = false
+}
+
+const offlineName = ref('')
+
+async function addOffline() {
+	const created = await add_offline_account(offlineName.value).catch(handleError)
+	if (created) {
+		offlineName.value = ''
+		await refreshValues()
+		await setAccount(created)
+	}
 }
 
 async function logout(id: string) {
