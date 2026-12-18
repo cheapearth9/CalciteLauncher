@@ -37,15 +37,35 @@ jobs:
           chmod +x "$HOME/bin/xcodebuild"
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Build
-        run: pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging || echo "tauri exited non-zero (expected after skipped export)"
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
         working-directory: apps/app
         env:
           MODRINTH_URL: https://modrinth.com/
           MODRINTH_API_URL: https://api.modrinth.com/v2/
           MODRINTH_API_URL_V3: https://api.modrinth.com/v3/
+      - name: Error summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Build errors"
+            echo '```'
+            grep -nE -B2 -A12 '^error(\[|:)|error: |panic|BUILD FAILED|failed to run custom build' build.log | head -150
+            echo '```'
+            echo "Last lines:"
+            echo '```'
+            tail -25 build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build-log, path: build.log }
       - name: Package unsigned IPA
         run: |
-          ARCHIVE=$(find . "$HOME/Library/Developer/Xcode/Archives" -name '*.xcarchive' -maxdepth 8 2>/dev/null | head -1)
+          ARCHIVE=$(find . "$HOME/Library/Developer/Xcode/Archives" -maxdepth 12 -name '*.xcarchive' 2>/dev/null | head -1)
           echo "archive: $ARCHIVE"
           test -n "$ARCHIVE" || { echo "No xcarchive produced, the build failed earlier (see the Build step log)"; exit 1; }
           rm -rf Payload; mkdir Payload
