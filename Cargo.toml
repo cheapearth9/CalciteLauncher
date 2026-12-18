@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+exclude = ["vendor/sysinfo"]
 members = [
   "apps/app",
   "packages/app-lib",
@@ -367,6 +368,8 @@ tauri-runtime-wry = { git = "https://github.com/tauri-apps/tauri", rev = "7cc68e
 tauri-utils = { git = "https://github.com/tauri-apps/tauri", rev = "7cc68e74ff6981f5c50a52a67d56c5eb2d227188" }
 # Toasty's unused SQLite driver conflicts with SQLx's native SQLite bindings.
 toasty = { path = "packages/toasty" }
+# iOS: sysinfo 0.38.4 with open_files() stubbed out (see vendor/sysinfo/src/unix/apple/process.rs).
+sysinfo = { path = "vendor/sysinfo" }
 
 [profile.dev.package.fdeflate]
 opt-level = 3
