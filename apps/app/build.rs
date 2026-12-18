@@ -15,6 +15,8 @@ fn main() {
                         "check_reachable",
                         "login",
                         "add_offline_account",
+                        "begin_mobile_login",
+                        "finish_mobile_login",
                         "remove_user",
                         "get_default_user",
                         "set_default_user",

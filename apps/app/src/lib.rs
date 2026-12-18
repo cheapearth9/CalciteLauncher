@@ -83,6 +83,11 @@ fn show_window(app: tauri::AppHandle) {
 }
 
 #[tauri::command]
+fn is_mobile() -> bool {
+    cfg!(mobile)
+}
+
+#[tauri::command]
 fn is_dev() -> bool {
     cfg!(debug_assertions)
 }
@@ -368,6 +373,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             initialize_state,
             is_dev,
+            is_mobile,
             are_updates_enabled,
             get_update_size,
             enqueue_update_for_installation,

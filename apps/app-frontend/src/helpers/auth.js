@@ -41,6 +41,18 @@ export async function add_offline_account(name) {
 	return await invoke('plugin:auth|add_offline_account', { name })
 }
 
+export async function begin_mobile_login() {
+	return await invoke('plugin:auth|begin_mobile_login')
+}
+
+export async function finish_mobile_login(pasted) {
+	return await invoke('plugin:auth|finish_mobile_login', { pasted })
+}
+
+export async function is_mobile() {
+	return await invoke('is_mobile')
+}
+
 /**
  * Retrieves the default user
  * @return {Promise<UUID | undefined>}

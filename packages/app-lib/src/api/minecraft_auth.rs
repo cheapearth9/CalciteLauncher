@@ -30,6 +30,35 @@ pub async fn begin_login() -> crate::Result<MinecraftLoginFlow> {
     crate::state::login_begin(&state.pool).await
 }
 
+static PENDING_MOBILE_FLOW: std::sync::Mutex<Option<MinecraftLoginFlow>> =
+    std::sync::Mutex::new(None);
+
+/// Starts a sign-in whose redirect is pasted back by the user; returns the URL to open.
+pub async fn begin_login_pasted() -> crate::Result<String> {
+    let flow = begin_login().await?;
+    let url = flow.auth_request_uri.clone();
+    *PENDING_MOBILE_FLOW.lock().unwrap() = Some(flow);
+    Ok(url)
+}
+
+pub async fn finish_login_pasted(pasted: &str) -> crate::Result<Credentials> {
+    let flow = PENDING_MOBILE_FLOW
+        .lock()
+        .unwrap()
+        .take()
+        .context("no sign-in in progress, start again")?;
+    let pasted = pasted.trim();
+    let code = match url::Url::parse(pasted) {
+        Ok(u) => u
+            .query_pairs()
+            .find(|(k, _)| k == "code")
+            .map(|(_, v)| v.into_owned())
+            .context("that address has no code= in it")?,
+        Err(_) => pasted.to_string(),
+    };
+    finish_login(&code, flow).await
+}
+
 #[tracing::instrument]
 pub async fn finish_login(
     code: &str,

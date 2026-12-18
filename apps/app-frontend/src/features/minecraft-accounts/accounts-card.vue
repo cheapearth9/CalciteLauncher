@@ -9,6 +9,20 @@
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
+		<div v-if="pasteStage" class="flex flex-col gap-2">
+			<span class="text-sm">
+				Sign in in the browser. When you reach a blank page, copy its address and paste it here.
+			</span>
+			<div class="flex gap-2">
+				<input
+					v-model="pastedLink"
+					class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
+					placeholder="Paste address"
+					@keyup.enter="finishPaste()"
+				/>
+				<Button color="brand" :disabled="!pastedLink" @click="finishPaste()">Done</Button>
+			</div>
+		</div>
 		<div class="flex gap-2">
 			<input
 				v-model="offlineName"
@@ -131,6 +145,9 @@ import { handleSevereError } from '@/composables/use-error.js'
 import {
 	get_default_user,
 	add_offline_account,
+	begin_mobile_login,
+	finish_mobile_login,
+	is_mobile,
 	login as login_flow,
 	remove_user,
 	set_default_user,
@@ -252,7 +269,24 @@ async function setAccount(account: MinecraftCredential) {
 	emit('change')
 }
 
+const pasteStage = ref(false)
+const pastedLink = ref('')
+
+async function finishPaste() {
+	const loggedIn = await finish_mobile_login(pastedLink.value).catch(handleSevereError)
+	if (loggedIn) {
+		pastedLink.value = ''
+		pasteStage.value = false
+		await setAccount(loggedIn)
+	}
+}
+
 async function login() {
+	if (await is_mobile().catch(() => false)) {
+		await begin_mobile_login().catch(handleSevereError)
+		pasteStage.value = true
+		return
+	}
 	loginDisabled.value = true
 	const loggedIn = await login_flow().catch(handleSevereError)
 

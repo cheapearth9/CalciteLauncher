@@ -13,6 +13,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             check_reachable,
             login,
             add_offline_account,
+            begin_mobile_login,
+            finish_mobile_login,
             remove_user,
             get_default_user,
             set_default_user,
@@ -26,6 +28,26 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 pub async fn check_reachable() -> Result<()> {
     minecraft_auth::check_reachable().await?;
     Ok(())
+}
+
+/// iOS/Android sign-in, step 1: opens Microsoft's login page in the system
+/// browser. The browser ends on a blank page whose address contains `code=`.
+#[tauri::command]
+pub async fn begin_mobile_login<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let url = minecraft_auth::begin_login_pasted().await?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| anyhow::anyhow!("failed to open browser: {e}"))?;
+    Ok(())
+}
+
+/// Step 2: the user pastes the final address (or just the code).
+#[tauri::command]
+pub async fn finish_mobile_login(pasted: String) -> Result<Credentials> {
+    Ok(minecraft_auth::finish_login_pasted(&pasted).await?)
 }
 
 #[tauri::command]
