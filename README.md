@@ -1,54 +1,39 @@
-<picture>
-	<source media="(prefers-color-scheme: light)" srcset=".github/assets/monorepo_cover_light.png">
-	<img alt="Modrinth Monorepo Cover" src=".github/assets/monorepo_cover.png">
-</picture>
+# Calcite
 
-![Issues](https://img.shields.io/github/issues-raw/Modrinth/code?color=c78aff&label=issues&style=for-the-badge)
-![Pull Requests](https://img.shields.io/github/issues-pr-raw/Modrinth/code?color=c78aff&label=PRs&style=for-the-badge)
-![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=c78aff&label=contributors&style=for-the-badge)
-![Lines of Code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge?style=flat&logoColor=white&color=c78aff&style=for-the-badge)
-![Commit Activity](https://img.shields.io/github/commit-activity/m/Modrinth/code?color=c78aff&label=commits&style=for-the-badge)
-![Last Commit](https://img.shields.io/github/last-commit/Modrinth/code?color=c78aff&label=last%20commit&style=for-the-badge)
+A Minecraft: Java Edition launcher for iPhone and iPad, built on the Modrinth App's interface.
 
-## Modrinth Monorepo
+> **Status: early development.** The app is being ported to iOS. It does not launch Minecraft yet.
 
-Welcome to the Modrinth Monorepo, the primary codebase for the Modrinth website, app, API and documentation. It contains ![Lines of code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge%3Fformat%3Dhuman&logoColor=white&color=black&label=) lines of code and has ![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=black&label=) contributors!
+## Goals
 
-If you're not a developer and you've stumbled upon this repository, you can access the web interface on the [Modrinth website](https://modrinth.com) and download the latest release of the app [here](https://modrinth.com/app).
+- Modrinth's UI and Rust backend, running on iOS through Tauri 2
+- Amethyst's JVM, LWJGL and touch controls to run the game
+- Java 25 (plus 8, 17 and 21)
+- Mod and modpack installer with both Modrinth and CurseForge
+- Renderer selection and resolution scale
+- AirPlay / external display output
+- JIT via LiveContainer + StikDebug
 
-## Development
+## Accounts
 
-This repository contains several projects. For detailed development information, please refer to their respective guides:
+- **Microsoft:** sign in through Safari, then paste the final address back into the app.
+- **Offline:** any 3-16 character username. Works in singleplayer and on offline-mode servers only.
 
-| Project       | Directory              | Guide                                                     |
-| ------------- | ---------------------- | --------------------------------------------------------- |
-| Website       | `apps/frontend`        | [Guide](https://docs.modrinth.com/contributing/knossos/)  |
-| App           | `apps/app`             | [Guide](https://docs.modrinth.com/contributing/theseus/)  |
-| API           | `apps/labrinth`        | [Guide](https://docs.modrinth.com/contributing/labrinth/) |
-| Documentation | `apps/docs`            | [Guide](https://docs.modrinth.com/contributing/docs/)     |
+## Installing
 
-Shared libraries live in `packages/`.
+Every push to `main` builds an unsigned IPA and posts it under **Releases**. Sideload it with SideStore or LiveContainer, and enable JIT with StikDebug.
 
-## Contributing
+## Building
 
-We welcome contributions! Before submitting any contributions, please read our [contributing guidelines](https://docs.modrinth.com/contributing/getting-started/).
+Needs macOS with Xcode, Rust 1.95, Node with pnpm, and JDK 17:
 
-If you plan to fork this repository for your own purposes, please review our [copying guidelines](COPYING.md).
+```sh
+pnpm install
+cd apps/app
+pnpm dlx @tauri-apps/cli@2 ios init
+pnpm dlx @tauri-apps/cli@2 ios build
+```
 
-## Sponsors
+## Credits and license
 
-[![CI powered by Namespace](https://namespace.so/oss/badge.svg)](https://namespace.so/github-actions/?utm_source=oss&utm_campaign=modrinth)
-
-Thanks to [Namespace](https://namespace.so/github-actions/?utm_source=oss&utm_campaign=modrinth) for sponsoring Modrinth's CI.
-
-## Security
-
-If you discover a security vulnerability within our codebase, please follow our [responsible disclosure guidelines](https://modrinth.com/legal/security).
-
-## Support
-
-If you need help with the Modrinth web interface or app, please visit our [support page](https://support.modrinth.com). For general inquiries, you can also join our [Discord server](https://discord.modrinth.com).
-
-## License
-
-All packages in this repository are licensed under their respective licenses. See the [copying guidelines](COPYING.md) for details, including restrictions on Modrinth branding.
+Calcite is a fork of the [Modrinth App](https://github.com/modrinth/code) and is licensed under GPL-3.0-only. It is not affiliated with Modrinth, and Modrinth's name and branding have been removed. Game runtime components are planned to come from [Amethyst-iOS](https://github.com/AngelAuraMC/Amethyst-iOS) and PojavLauncher. Minecraft is a trademark of Mojang AB.

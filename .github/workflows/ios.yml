@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ios:
     runs-on: macos-26
@@ -32,3 +34,12 @@ jobs:
           echo "$IPA"; cp "$IPA" Calcite-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with: { name: Calcite-ipa, path: Calcite-unsigned.ipa }
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" Calcite-unsigned.ipa \
+            --title "Calcite build ${{ github.run_number }}" \
+            --notes "Unsigned IPA from ${GITHUB_SHA::7}. Sideload with SideStore or LiveContainer." \
+            --prerelease
