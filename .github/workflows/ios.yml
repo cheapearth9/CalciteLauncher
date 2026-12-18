@@ -31,15 +31,15 @@ jobs:
           MODRINTH_API_URL_V3: https://api.modrinth.com/v3/
       - run: |
           IPA=$(find apps/app/gen/apple -name '*.ipa' | head -1)
-          echo "$IPA"; cp "$IPA" Calcite-unsigned.ipa
+          echo "$IPA"; cp "$IPA" CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
-        with: { name: Calcite-ipa, path: Calcite-unsigned.ipa }
+        with: { name: CalciteLauncher-ipa, path: CalciteLauncher-unsigned.ipa }
       - name: Publish to Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" Calcite-unsigned.ipa \
-            --title "Calcite build ${{ github.run_number }}" \
+          gh release create "$TAG" CalciteLauncher-unsigned.ipa \
+            --title "CalciteLauncher build ${{ github.run_number }}" \
             --notes "Unsigned IPA from ${GITHUB_SHA::7}. Sideload with SideStore or LiveContainer." \
             --prerelease

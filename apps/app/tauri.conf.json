@@ -66,10 +66,10 @@
 			"minimumSystemVersion": "16.0"
 		}
 	},
-	"productName": "Calcite",
+	"productName": "CalciteLauncher",
 	"version": "../app-frontend/package.json",
-	"mainBinaryName": "Calcite",
-	"identifier": "dev.calcite.launcher",
+	"mainBinaryName": "CalciteLauncher",
+	"identifier": "dev.calcitelauncher.app",
 	"plugins": {
 		"deep-link": {
 			"desktop": {
@@ -90,7 +90,7 @@
 				"fullscreen": false,
 				"height": 800,
 				"resizable": true,
-				"title": "Calcite",
+				"title": "CalciteLauncher",
 				"label": "main",
 				"width": 1280,
 				"minHeight": 700,

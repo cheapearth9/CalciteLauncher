@@ -1,4 +1,4 @@
-# Calcite
+# CalciteLauncher
 
 A Minecraft: Java Edition launcher for iPhone and iPad, built on the Modrinth App's interface.
 
@@ -36,4 +36,4 @@ pnpm dlx @tauri-apps/cli@2 ios build
 
 ## Credits and license
 
-Calcite is a fork of the [Modrinth App](https://github.com/modrinth/code) and is licensed under GPL-3.0-only. It is not affiliated with Modrinth, and Modrinth's name and branding have been removed. Game runtime components are planned to come from [Amethyst-iOS](https://github.com/AngelAuraMC/Amethyst-iOS) and PojavLauncher. Minecraft is a trademark of Mojang AB.
+CalciteLauncher is a fork of the [Modrinth App](https://github.com/modrinth/code) and is licensed under GPL-3.0-only. It is not affiliated with Modrinth, and Modrinth's name and branding have been removed. Game runtime components are planned to come from [Amethyst-iOS](https://github.com/AngelAuraMC/Amethyst-iOS) and PojavLauncher. Minecraft is a trademark of Mojang AB.
