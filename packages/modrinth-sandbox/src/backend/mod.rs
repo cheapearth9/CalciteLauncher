@@ -74,6 +74,12 @@ pub async fn create_env(
         return macos::Macos::init(make_helper).await;
     }
 
+    // iOS apps are already sandboxed by the OS; run unsandboxed.
+    #[cfg(target_os = "ios")]
+    {
+        return noop::NoSandbox::init(make_helper).await;
+    }
+
     #[cfg(windows)]
     {
         return windows::appcontainer::AppContainer::init(make_helper).await;

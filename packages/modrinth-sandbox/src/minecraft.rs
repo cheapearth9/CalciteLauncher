@@ -197,6 +197,10 @@ const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "TEMP",
 ];
 
+#[cfg(target_os = "ios")]
+const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] =
+    &["PATH", "HOME", "TMPDIR", "LANG", "LANGUAGE", "LC_ALL"];
+
 #[cfg(target_os = "macos")]
 const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "PATH",
