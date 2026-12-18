@@ -23,15 +23,35 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/app exec tauri ios init --ci || pnpm dlx @tauri-apps/cli@2 ios init --ci
         working-directory: .
-      - run: pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging
+      - name: Make xcodebuild skip signing
+        run: |
+          mkdir -p "$HOME/bin"
+          cat > "$HOME/bin/xcodebuild" <<'EOS'
+          #!/bin/bash
+          for a in "$@"; do
+            if [ "$a" = "-exportArchive" ]; then echo "skipping export (unsigned build)"; exit 0; fi
+          done
+          exec /usr/bin/xcodebuild "$@" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+          EOS
+          sed -i '' 's/^          //' "$HOME/bin/xcodebuild"
+          chmod +x "$HOME/bin/xcodebuild"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging || echo "tauri exited non-zero (expected after skipped export)"
         working-directory: apps/app
         env:
           MODRINTH_URL: https://modrinth.com/
           MODRINTH_API_URL: https://api.modrinth.com/v2/
           MODRINTH_API_URL_V3: https://api.modrinth.com/v3/
-      - run: |
-          IPA=$(find apps/app/gen/apple -name '*.ipa' | head -1)
-          echo "$IPA"; cp "$IPA" CalciteLauncher-unsigned.ipa
+      - name: Package unsigned IPA
+        run: |
+          ARCHIVE=$(find . "$HOME/Library/Developer/Xcode/Archives" -name '*.xcarchive' -maxdepth 8 2>/dev/null | head -1)
+          echo "archive: $ARCHIVE"
+          test -n "$ARCHIVE" || { echo "No xcarchive produced, the build failed earlier (see the Build step log)"; exit 1; }
+          rm -rf Payload; mkdir Payload
+          cp -R "$ARCHIVE"/Products/Applications/*.app Payload/
+          zip -qr CalciteLauncher-unsigned.ipa Payload
+          ls -lh CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with: { name: CalciteLauncher-ipa, path: CalciteLauncher-unsigned.ipa }
       - name: Publish to Releases
