@@ -135,6 +135,9 @@ dunce = { workspace = true }
 [target.'cfg(target_os = "macos")'.dependencies]
 cidre = { workspace = true, features = ["blocks", "nw"] }
 
+[target.'cfg(target_os = "ios")'.dependencies]
+sysinfo = { workspace = true, features = ["apple-sandbox"] }
+
 [target."cfg(unix)".dependencies]
 rustix = { workspace = true, features = ["fs"] }
 
