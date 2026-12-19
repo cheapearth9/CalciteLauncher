@@ -642,7 +642,7 @@
     "message": "Các thay đổi của bạn chưa được chia sẻ"
   },
   "app.instance.admonitions.shared-instance.owner-update-body": {
-    "message": "Bạn đã tải bản cập nhật cho bản cài đặt được chia sẻ này lên từ một bản cài đặt Modrinth App khác. Hãy tải xuống những thay đổi mới nhất để tiếp tục quản lý bản cài đặt này tại đây."
+    "message": "Bạn đã tải bản cập nhật cho bản cài đặt được chia sẻ này lên từ một bản cài đặt CalciteLauncher khác. Hãy tải xuống những thay đổi mới nhất để tiếp tục quản lý bản cài đặt này tại đây."
   },
   "app.instance.admonitions.shared-instance.owner-update-button": {
     "message": "Tải xuống bản cập nhật"

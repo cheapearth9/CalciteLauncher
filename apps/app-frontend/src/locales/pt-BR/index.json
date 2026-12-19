@@ -165,7 +165,7 @@
     "message": "Ocultar nametag"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "Minimiza o Modrinth App ao iniciar o Minecraft."
+    "message": "Minimiza o CalciteLauncher ao iniciar o Minecraft."
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "Minimizar aplicativo"
@@ -222,7 +222,7 @@
     "message": "Instâncias ocultas"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
-    "message": "Traga o Modrinth App para o primeiro plano quando o Minecraft for fechado."
+    "message": "Traga o CalciteLauncher para o primeiro plano quando o Minecraft for fechado."
   },
   "app.behavior-settings.refocus-on-game-close.title": {
     "message": "Retornar ao aplicativo quando o Minecraft fechar"
@@ -534,7 +534,7 @@
     "message": "Entrar"
   },
   "app.hosting.update-required.description": {
-    "message": "Você precisa atualizar para usar o Modrinth Hosting através do Modrinth App"
+    "message": "Você precisa atualizar para usar o Modrinth Hosting através do CalciteLauncher"
   },
   "app.hosting.update-required.download": {
     "message": "Baixar para atualizar"
@@ -543,7 +543,7 @@
     "message": "Modrinth Bot animado"
   },
   "app.hosting.update-required.title": {
-    "message": "Atualização do Modrinth App necessária"
+    "message": "Atualização do CalciteLauncher necessária"
   },
   "app.install.phase.downloading_content": {
     "message": "Instalando conteúdo"
@@ -642,7 +642,7 @@
     "message": "Suas alterações ainda não foram compartilhadas"
   },
   "app.instance.admonitions.shared-instance.owner-update-body": {
-    "message": "Você enviou uma atualização para esta instância compartilhada a partir de outra instalação do Modrinth App. Baixe as alterações mais recentes para continuar gerenciando-a a partir daqui."
+    "message": "Você enviou uma atualização para esta instância compartilhada a partir de outra instalação do CalciteLauncher. Baixe as alterações mais recentes para continuar gerenciando-a a partir daqui."
   },
   "app.instance.admonitions.shared-instance.owner-update-button": {
     "message": "Baixar atualização"
@@ -1416,7 +1416,7 @@
     "message": "Despublique e deixe {count} instâncias compartilhadas"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
-    "message": "{count, plural, one {Isso exclui a instância compartilhada dos servidores do Modrinth. Os usuários que a utilizam no Modrinth App deixarão de receber atualizações e ela será removida da sua biblioteca.} other {Isso exclui essas instâncias compartilhadas dos servidores do Modrinth. As pessoas que as utilizam no Modrinth App deixarão de receber atualizações e elas serão removidas da sua biblioteca.}}"
+    "message": "{count, plural, one {Isso exclui a instância compartilhada dos servidores do Modrinth. Os usuários que a utilizam no CalciteLauncher deixarão de receber atualizações e ela será removida da sua biblioteca.} other {Isso exclui essas instâncias compartilhadas dos servidores do Modrinth. As pessoas que as utilizam no CalciteLauncher deixarão de receber atualizações e elas serão removidas da sua biblioteca.}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
     "message": "{count, plural, one {Despublicando uma instância compartilhada} other {Despublicando # instâncias compartilhadas}}"
@@ -1533,7 +1533,7 @@
     "message": "Enviado de outra instalação"
   },
   "app.modal.update-to-play.owner-description": {
-    "message": "Essas alterações foram enviadas de outra instalação do Modrinth App. As alterações não enviadas para o conteúdo compartilhado nesta instalação serão substituídas."
+    "message": "Essas alterações foram enviadas de outra instalação do CalciteLauncher. As alterações não enviadas para o conteúdo compartilhado nesta instalação serão substituídas."
   },
   "app.modal.update-to-play.owner-header": {
     "message": "Atualização disponível"
@@ -1845,7 +1845,7 @@
     "message": "Compartilhar servidores com amigos"
   },
   "app.settings.app-version": {
-    "message": "Modrinth App {version}"
+    "message": "CalciteLauncher {version}"
   },
   "app.settings.default-instance-options.environment-variables.description": {
     "message": "As variáveis do ambiente definidas ao iniciar uma instância."
@@ -2958,7 +2958,7 @@
     "message": "Anúncios tornam o Modrinth possível e financiam os pagamentos dos criadores. Nossos parceiros talvez armazenem ou acessem os cookies no aplicativo para personalizar anúncios e medir o desempenho. Você pode recusar ou gerenciar suas preferências abaixo."
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "Exibe o Modrinth App como sua atividade atual no Discord. Isso não afeta a Presença Rica adicionada às instâncias por mods. Exige a reinicialização do aplicativo."
+    "message": "Exibe o CalciteLauncher como sua atividade atual no Discord. Isso não afeta a Presença Rica adicionada às instâncias por mods. Exige a reinicialização do aplicativo."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Presença Rica do Discord"
@@ -3018,7 +3018,7 @@
     "message": "Alterar para o padrão"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Onde o Modrinth App armazena instâncias e outros arquivos."
+    "message": "Onde o CalciteLauncher armazena instâncias e outros arquivos."
   },
   "app.settings.resource-management.app-directory.modal.admonition-body": {
     "message": "Você não poderá usar o aplicativo Modrinth enquanto transferimos seus dados. Isso pode levar algum tempo."
@@ -3084,7 +3084,7 @@
     "message": "Falha ao copiar o caminho"
   },
   "app.settings.resource-management.app-directory.pending": {
-    "message": "O diretório do seu aplicativo será movido para {path} na próxima vez que o Modrinth App for aberto."
+    "message": "O diretório do seu aplicativo será movido para {path} na próxima vez que o CalciteLauncher for aberto."
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "Diretório de aplicativo"
@@ -3726,7 +3726,7 @@
     "message": "Movendo seu diretório do aplicativo..."
   },
   "app.survey.body": {
-    "message": "Você se importaria de responder algumas perguntas sobre sua experiência com o Modrinth App?"
+    "message": "Você se importaria de responder algumas perguntas sobre sua experiência com o CalciteLauncher?"
   },
   "app.survey.footer": {
     "message": "Este comentário vai diretamente para a equipe Modrinth e ajudará a guiar futuras atualizações!"
@@ -3825,13 +3825,13 @@
     "message": "Pacotes de recursos sincronizados"
   },
   "app.update-popup.body.download-complete": {
-    "message": "O Modrinth App v{version} já foi instalado. Recarregue para atualizar agora ou ela será feita automaticamente ao fechar o Modrinth App."
+    "message": "O CalciteLauncher v{version} já foi instalado. Recarregue para atualizar agora ou ela será feita automaticamente ao fechar o CalciteLauncher."
   },
   "app.update-popup.body.linux": {
-    "message": "O Modrinth App v{version} está disponível. Use o gerenciador de pacotes para atualizar para obter novos recursos e correções!"
+    "message": "O CalciteLauncher v{version} está disponível. Use o gerenciador de pacotes para atualizar para obter novos recursos e correções!"
   },
   "app.update-popup.body.metered": {
-    "message": "O Modrinth App v{version} já está disponível! Já que sua rede é limitada, não a instalamos automaticamente."
+    "message": "O CalciteLauncher v{version} já está disponível! Já que sua rede é limitada, não a instalamos automaticamente."
   },
   "app.update-popup.changelog": {
     "message": "Mudanças"
@@ -4098,7 +4098,7 @@
     "message": "Desvincular instância compartilhada"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
-    "message": "Isso excluirá a instância compartilhada dos servidores do Modrinth. As pessoas usando-o no Modrinth App não receberá mais atualizações, mas sua instância local e seu conteúdo ainda permanecerá no dispositivo."
+    "message": "Isso excluirá a instância compartilhada dos servidores do Modrinth. As pessoas usando-o no CalciteLauncher não receberá mais atualizações, mas sua instância local e seu conteúdo ainda permanecerá no dispositivo."
   },
   "instance.action.create-shortcut": {
     "message": "Criar atalho"
@@ -4551,7 +4551,7 @@
     "message": "Erro de conexão"
   },
   "instance.shared-instance.owner-behind.text": {
-    "message": "Uma nova versão foi enviada de outra instalação do Modrinth App. Baixe-a e tente novamente."
+    "message": "Uma nova versão foi enviada de outra instalação do CalciteLauncher. Baixe-a e tente novamente."
   },
   "instance.shared-instance.owner-behind.title": {
     "message": "Falha ao enviar atualização"

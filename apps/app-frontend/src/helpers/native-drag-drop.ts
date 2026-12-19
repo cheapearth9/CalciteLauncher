@@ -1,5 +1,6 @@
 import type { UnlistenFn } from '@tauri-apps/api/event'
 import type { DragDropEvent } from '@tauri-apps/api/webview'
+import { isMobileDevice } from '@/platform/window'
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { platform } from '@tauri-apps/plugin-os'
 
@@ -22,6 +23,8 @@ export type NativeDragDropEvent =
 export async function listenNativeDragDrop(
 	handler: (event: NativeDragDropEvent) => void | Promise<void>,
 ): Promise<UnlistenFn> {
+	if (isMobileDevice) return () => {}
+
 	const scale = platform() === 'windows' ? window.devicePixelRatio || 1 : 1
 
 	return await getCurrentWebviewWindow().onDragDropEvent((event: { payload: DragDropEvent }) => {

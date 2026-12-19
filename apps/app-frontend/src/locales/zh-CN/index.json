@@ -165,7 +165,7 @@
     "message": "隐藏名牌"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "当 Minecraft 进程启动时，将 Modrinth App 最小化。"
+    "message": "当 Minecraft 进程启动时，将 CalciteLauncher 最小化。"
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "最小化 App"
@@ -222,10 +222,10 @@
     "message": "隐藏实例"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
-    "message": "当 Minecraft 退出时，将Modrinth App调至前台。"
+    "message": "当 Minecraft 退出时，将CalciteLauncher调至前台。"
   },
   "app.behavior-settings.refocus-on-game-close.title": {
-    "message": "当关闭 Minecraft 时，聚焦于 Modrinth App"
+    "message": "当关闭 Minecraft 时，聚焦于 CalciteLauncher"
   },
   "app.behavior-settings.startup-and-navigation.title": {
     "message": "启动与导航"
@@ -534,7 +534,7 @@
     "message": "快速开始"
   },
   "app.hosting.update-required.description": {
-    "message": "你需要更新才能通过 Modrinth App 使用 Modrinth Hosting"
+    "message": "你需要更新才能通过 CalciteLauncher 使用 Modrinth Hosting"
   },
   "app.hosting.update-required.download": {
     "message": "更新升级"
@@ -543,7 +543,7 @@
     "message": "兴奋的 Modrinth Bot"
   },
   "app.hosting.update-required.title": {
-    "message": "需要更新 Modrinth App"
+    "message": "需要更新 CalciteLauncher"
   },
   "app.install.phase.downloading_content": {
     "message": "正在下载内容"
@@ -1416,7 +1416,7 @@
     "message": "取消发布并离开{count}个共享实例"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
-    "message": "{count, plural, other {这将会删除Modrinth服务器上的共享实例。 在Modrinth App中的使用者将停止接收更新，该共享实例也将从您的库中删除。}}"
+    "message": "{count, plural, other {这将会删除Modrinth服务器上的共享实例。 在CalciteLauncher中的使用者将停止接收更新，该共享实例也将从您的库中删除。}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
     "message": "{count, plural, other {正在取消发布#个共享实例}}"
@@ -1533,7 +1533,7 @@
     "message": "从其它地方安装推送"
   },
   "app.modal.update-to-play.owner-description": {
-    "message": "这些更改被从另一个Modrinth App安装中推送。此安装上的未推送更改将被替换。"
+    "message": "这些更改被从另一个CalciteLauncher安装中推送。此安装上的未推送更改将被替换。"
   },
   "app.modal.update-to-play.owner-header": {
     "message": "有可用的更新"
@@ -1845,7 +1845,7 @@
     "message": "与好友共享服务器"
   },
   "app.settings.app-version": {
-    "message": "Modrinth App {version}"
+    "message": "CalciteLauncher {version}"
   },
   "app.settings.default-instance-options.environment-variables.description": {
     "message": "启动实例时设置的环境变量。"
@@ -2958,7 +2958,7 @@
     "message": "广告使 Modrinth 得以运营，并为创作者报酬提供资金支持。我们的合作伙伴可能会在应用中存储或访问 Cookie，以便实现广告个性化和效果衡量。您可以在下方选择退出或管理您的偏好设置。"
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "在 Discord 上将 Modrinth App 显示为您当前的活动。这不会影响模组为游戏实例添加的 Rich Presence。需要重启应用生效。"
+    "message": "在 Discord 上将 CalciteLauncher 显示为您当前的活动。这不会影响模组为游戏实例添加的 Rich Presence。需要重启应用生效。"
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
@@ -3018,10 +3018,10 @@
     "message": "恢复为默认值"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Modrinth App存储实例和其他文件的地方。"
+    "message": "CalciteLauncher存储实例和其他文件的地方。"
   },
   "app.settings.resource-management.app-directory.modal.admonition-body": {
-    "message": "当我们移动您的数据时，您将无法使用Modrinth App。这可能需要一段时间。"
+    "message": "当我们移动您的数据时，您将无法使用CalciteLauncher。这可能需要一段时间。"
   },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
     "message": "您所有的文件都将被移动"
@@ -3726,7 +3726,7 @@
     "message": "正在移动您的程序目录……"
   },
   "app.survey.body": {
-    "message": "您是否介意回答一些关于使用 Modrinth App 的问题？"
+    "message": "您是否介意回答一些关于使用 CalciteLauncher 的问题？"
   },
   "app.survey.footer": {
     "message": "此反馈将直接发送给Modrinth团队，为今后的更新提供指导！"
@@ -3825,13 +3825,13 @@
     "message": "同步的资源包"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} 更新已下载完成！立即重启更新，或退出时自动安装。"
+    "message": "CalciteLauncher v{version} 更新已下载完成！立即重启更新，或退出时自动安装。"
   },
   "app.update-popup.body.linux": {
-    "message": "Modrinth App v{version} 现已发布。请使用你的软件包管理器进行更新，获取最新功能与修复！"
+    "message": "CalciteLauncher v{version} 现已发布。请使用你的软件包管理器进行更新，获取最新功能与修复！"
   },
   "app.update-popup.body.metered": {
-    "message": "Modrinth App v{version} 现已发布！由于你正在使用按流量计费的网络，该更新未自动下载。"
+    "message": "CalciteLauncher v{version} 现已发布！由于你正在使用按流量计费的网络，该更新未自动下载。"
   },
   "app.update-popup.changelog": {
     "message": "更新日志"
@@ -4098,7 +4098,7 @@
     "message": "解除共享实例关联"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
-    "message": "这将从 Modrinth 服务器上删除该共享实例。在 Modrinth App 中使用它的用户将停止接收更新，但你的本地实例及其内容仍会保留在此设备上。"
+    "message": "这将从 Modrinth 服务器上删除该共享实例。在 CalciteLauncher 中使用它的用户将停止接收更新，但你的本地实例及其内容仍会保留在此设备上。"
   },
   "instance.action.create-shortcut": {
     "message": "创建快捷方式"
@@ -4551,7 +4551,7 @@
     "message": "网络错误"
   },
   "instance.shared-instance.owner-behind.text": {
-    "message": "一个新的版本被另一个的 Modrinth App 推送了。请下载后重试。"
+    "message": "一个新的版本被另一个的 CalciteLauncher 推送了。请下载后重试。"
   },
   "instance.shared-instance.owner-behind.title": {
     "message": "无法推送更新"

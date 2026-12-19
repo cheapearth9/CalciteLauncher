@@ -222,7 +222,7 @@
     "message": "Gizli oturumlar"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
-    "message": "Minecraft'tan çıkıldığında Modrinth App'i ön plana getirir."
+    "message": "Minecraft'tan çıkıldığında CalciteLauncher'i ön plana getirir."
   },
   "app.behavior-settings.refocus-on-game-close.title": {
     "message": "Minecraft kapandığında uygulamaya yeniden odaklan"
@@ -534,7 +534,7 @@
     "message": "Hemen Katıl"
   },
   "app.hosting.update-required.description": {
-    "message": "Modrinth Hosting'i Modrinth App'ten kullanmak için güncellemeniz gerekiyor"
+    "message": "Modrinth Hosting'i CalciteLauncher'ten kullanmak için güncellemeniz gerekiyor"
   },
   "app.hosting.update-required.download": {
     "message": "Güncellemeyi indir"
@@ -543,7 +543,7 @@
     "message": "Heyecanlı Modrinth Botu"
   },
   "app.hosting.update-required.title": {
-    "message": "Modrinth App güncellemesi gerekli"
+    "message": "CalciteLauncher güncellemesi gerekli"
   },
   "app.install.phase.downloading_content": {
     "message": "İçerik indiriliyor"
@@ -642,7 +642,7 @@
     "message": "Değişiklikler henüz paylaşılmadı"
   },
   "app.instance.admonitions.shared-instance.owner-update-body": {
-    "message": "Başka bir Modrinth App üzerinden bu oturuma güncelleme yükledin. Buradan yönetmeye devam etmek için son değişiklikleri indir."
+    "message": "Başka bir CalciteLauncher üzerinden bu oturuma güncelleme yükledin. Buradan yönetmeye devam etmek için son değişiklikleri indir."
   },
   "app.instance.admonitions.shared-instance.owner-update-button": {
     "message": "Güncellemeyi indir"
@@ -1416,7 +1416,7 @@
     "message": "Paylaşılan kurulumun paylaşımını kaldır {count} ve bunlardan ayrıl"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
-    "message": "{count, plural, one {Bu paylaşılan oturumu Modrinth sunucularından silecek. Modrinth App'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.} other {Bu paylaşılan oturumları Modrinth sunucularından silecek. Modrinth App'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.}}"
+    "message": "{count, plural, one {Bu paylaşılan oturumu Modrinth sunucularından silecek. CalciteLauncher'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.} other {Bu paylaşılan oturumları Modrinth sunucularından silecek. CalciteLauncher'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
     "message": "{count, plural, one {Paylaşılan oturum paylaşımdan kaldırılıyor} other {Paylaşılan # oturum paylaşımdan kaldırılıyor}}"
@@ -1533,7 +1533,7 @@
     "message": "Diğer oturumdan yüklendi"
   },
   "app.modal.update-to-play.owner-description": {
-    "message": "Bu değişiklikler başka bir Modrinth App oturumundan yüklendi. Bu oturumdaki yüklenmemiş değişikliklerin üzerine yazılacak."
+    "message": "Bu değişiklikler başka bir CalciteLauncher oturumundan yüklendi. Bu oturumdaki yüklenmemiş değişikliklerin üzerine yazılacak."
   },
   "app.modal.update-to-play.owner-header": {
     "message": "Güncelleme mevcut"
@@ -2955,7 +2955,7 @@
     "message": "Reklamlar, Modrinth'i mümkün kılıyor ve içerik üreticilerine yapılan ödemeleri finanse ediyor. Partnerlerimiz, reklamları kişiselleştirmek ve performansı ölçmek amacıyla uygulama içinde çerez depolayabilir veya bunlara erişebilir. Aşağıdan tercihinizi yönetebilir veya vazgeçebilirsiniz."
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "Şu anki Discord aktiviteniz olarak, Modrinth App'i gösterin. Bu, örneğe modlar tarafından eklenen Rich Presence'ı etkilemez. Uygulamayı yeniden başlatmayı gerektirir."
+    "message": "Şu anki Discord aktiviteniz olarak, CalciteLauncher'i gösterin. Bu, örneğe modlar tarafından eklenen Rich Presence'ı etkilemez. Uygulamayı yeniden başlatmayı gerektirir."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
@@ -3015,7 +3015,7 @@
     "message": "Varsayılana dön"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Modrinth App'in örnekleri ve diğer dosyaları sakladığı yer."
+    "message": "CalciteLauncher'in örnekleri ve diğer dosyaları sakladığı yer."
   },
   "app.settings.resource-management.app-directory.modal.admonition-body": {
     "message": "Verilerinizi taşıdığımız sırada Modrinth Uygulaması'nı kullanamayacaksınız. Bu işlem biraz zaman alabilir."
@@ -3081,7 +3081,7 @@
     "message": "Yol kopyalanamadı"
   },
   "app.settings.resource-management.app-directory.pending": {
-    "message": "Uygulama dizininiz, Modrinth App bir sonraki açılışında {path} konumuna taşınacaktır."
+    "message": "Uygulama dizininiz, CalciteLauncher bir sonraki açılışında {path} konumuna taşınacaktır."
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "Uygulama dizini"
@@ -3618,7 +3618,7 @@
     "message": "Aç"
   },
   "app.survey.body": {
-    "message": "Modrinth App deneyiminiz hakkında birkaç soruyu cevaplamak ister misiniz?"
+    "message": "CalciteLauncher deneyiminiz hakkında birkaç soruyu cevaplamak ister misiniz?"
   },
   "app.survey.footer": {
     "message": "Bu geri bildirim doğrudan Modrinth ekibine gidecek ve gelecek güncellemeleri şekillendirecek!"
@@ -3633,13 +3633,13 @@
     "message": "Merhaba Modrinth kullanıcısı!"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} indirildi. Güncellemek için yeniden başlatın veya Modrinth App’i kapattığınızda otomatik olarak güncellenecektir."
+    "message": "CalciteLauncher v{version} indirildi. Güncellemek için yeniden başlatın veya CalciteLauncher’i kapattığınızda otomatik olarak güncellenecektir."
   },
   "app.update-popup.body.linux": {
-    "message": "Modrinth App v{version} yayımlandı. En yeni özellikler ve hata düzeltmeleri için paket yöneticin üzerinden güncelle!"
+    "message": "CalciteLauncher v{version} yayımlandı. En yeni özellikler ve hata düzeltmeleri için paket yöneticin üzerinden güncelle!"
   },
   "app.update-popup.body.metered": {
-    "message": "Modrinth App v{version} mevcut! Kısıtlı bağlantıda olduğunuzdan otomatik olarak indirmedik."
+    "message": "CalciteLauncher v{version} mevcut! Kısıtlı bağlantıda olduğunuzdan otomatik olarak indirmedik."
   },
   "app.update-popup.changelog": {
     "message": "Yama Notları"
@@ -3828,7 +3828,7 @@
     "message": "Paylaşımlı örneğin bağlantısını kaldır"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
-    "message": "Bu paylaşımlı örneği Modrinth'in sunucularından kaldırır. Modrinth App'i kullanan kişiler güncelleme almayı bırakır fakat yerel örneğiniz ve içeriği bu cihazda kalacak."
+    "message": "Bu paylaşımlı örneği Modrinth'in sunucularından kaldırır. CalciteLauncher'i kullanan kişiler güncelleme almayı bırakır fakat yerel örneğiniz ve içeriği bu cihazda kalacak."
   },
   "instance.action.create-shortcut": {
     "message": "Kısayol oluştur"

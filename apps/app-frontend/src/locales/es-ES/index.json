@@ -543,7 +543,7 @@
     "message": "Modrinth Bot emocionado"
   },
   "app.hosting.update-required.title": {
-    "message": "Se requiere actualizar Modrinth App"
+    "message": "Se requiere actualizar CalciteLauncher"
   },
   "app.install.phase.downloading_content": {
     "message": "Descargando contenido"
@@ -1533,7 +1533,7 @@
     "message": "Cargado desde otra instalación"
   },
   "app.modal.update-to-play.owner-description": {
-    "message": "Estos cambios fueron introducidos desde otra instalación de Modrinth App. Se reemplazarán los cambios sin cargar en el contenido compartido de esta instalación."
+    "message": "Estos cambios fueron introducidos desde otra instalación de CalciteLauncher. Se reemplazarán los cambios sin cargar en el contenido compartido de esta instalación."
   },
   "app.modal.update-to-play.owner-header": {
     "message": "Actualización disponible"
@@ -1845,7 +1845,7 @@
     "message": "Compartir servidores con tus amigos"
   },
   "app.settings.app-version": {
-    "message": "Modrinth App {version}"
+    "message": "CalciteLauncher {version}"
   },
   "app.settings.default-instance-options.environment-variables.description": {
     "message": "Variables de entorno definidas al ejecutar una instancia."
@@ -2958,7 +2958,7 @@
     "message": "Los anuncios hacen Modrinth posible y financian los pagos a los creadores. Nuestros socios pueden almacenar o acceder a cookies en la aplicación para personalizar los anuncios y medir el rendimiento. Puedes desactivar esta opción o modificar tus preferencias a continuación."
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "Mostrar Modrinth App como tu actividad actual en Discord.\nEsto no afecta tu Presencia Enriquecida añadida a instancias por mods. Requiere reiniciar la aplicación."
+    "message": "Mostrar CalciteLauncher como tu actividad actual en Discord.\nEsto no afecta tu Presencia Enriquecida añadida a instancias por mods. Requiere reiniciar la aplicación."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Estado de la actividad en Discord"
@@ -3018,10 +3018,10 @@
     "message": "Cambiar a predeterminado"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Donde Modrinth App almacena instancias y otros archivos."
+    "message": "Donde CalciteLauncher almacena instancias y otros archivos."
   },
   "app.settings.resource-management.app-directory.modal.admonition-body": {
-    "message": "No podrás usar Modrinth App mientras movemos tus datos. Esto puede tardar un tiempo."
+    "message": "No podrás usar CalciteLauncher mientras movemos tus datos. Esto puede tardar un tiempo."
   },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
     "message": "Todos tus archivos serán movidos"
@@ -3084,7 +3084,7 @@
     "message": "No se pudo copiar el link"
   },
   "app.settings.resource-management.app-directory.pending": {
-    "message": "El directorio de tu aplicación se moverá a {path} la próxima vez que se abra Modrinth App."
+    "message": "El directorio de tu aplicación se moverá a {path} la próxima vez que se abra CalciteLauncher."
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "Directorio de aplicaciones"
@@ -3726,7 +3726,7 @@
     "message": "Moviendo el directorio de la aplicación..."
   },
   "app.survey.body": {
-    "message": "¿Te importaría responder a algunas preguntas sobre tu experiencia con Modrinth App?"
+    "message": "¿Te importaría responder a algunas preguntas sobre tu experiencia con CalciteLauncher?"
   },
   "app.survey.footer": {
     "message": "¡Estos comentarios irán directamente al equipo de Modrinth y ayudarán a guiar futuras actualizaciones!"
@@ -3825,13 +3825,13 @@
     "message": "Paquetes de recursos sincronizados"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} se ha descargado. Actualiza la página ahora o espera a que se actualice automáticamente al cerrar Modrinth App."
+    "message": "CalciteLauncher v{version} se ha descargado. Actualiza la página ahora o espera a que se actualice automáticamente al cerrar CalciteLauncher."
   },
   "app.update-popup.body.linux": {
-    "message": "Ya está disponible Modrinth App v{version}. ¡Utiliza tu gestor de paquetes para actualizarla y disfrutar de las últimas funciones y correcciones!"
+    "message": "Ya está disponible CalciteLauncher v{version}. ¡Utiliza tu gestor de paquetes para actualizarla y disfrutar de las últimas funciones y correcciones!"
   },
   "app.update-popup.body.metered": {
-    "message": "¡Modrinth App v{version} ya está disponible! Como estás conectado a una red con tarifa por datos, no la hemos descargado automáticamente."
+    "message": "¡CalciteLauncher v{version} ya está disponible! Como estás conectado a una red con tarifa por datos, no la hemos descargado automáticamente."
   },
   "app.update-popup.changelog": {
     "message": "Registro de cambios"

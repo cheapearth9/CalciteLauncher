@@ -165,7 +165,7 @@
     "message": "Dölj namnskylt"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "Minimera Modrinth App när Minecraft startar."
+    "message": "Minimera CalciteLauncher när Minecraft startar."
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "Minimera app"
@@ -528,7 +528,7 @@
     "message": "Hoppa in"
   },
   "app.hosting.update-required.description": {
-    "message": "Du behöver uppdatera för att använda Modrinth Hosting genom Modrinth App"
+    "message": "Du behöver uppdatera för att använda Modrinth Hosting genom CalciteLauncher"
   },
   "app.hosting.update-required.download": {
     "message": "Ladda ner för att uppdatera"
@@ -537,7 +537,7 @@
     "message": "Exalterad Modrinth-bot"
   },
   "app.hosting.update-required.title": {
-    "message": "Modrinth App-uppdatering krävs"
+    "message": "CalciteLauncher-uppdatering krävs"
   },
   "app.install.phase.downloading_content": {
     "message": "Laddar ner innehåll"
@@ -1758,7 +1758,7 @@
     "message": "Dela servrar med vänner"
   },
   "app.settings.app-version": {
-    "message": "Modrinth App {version}"
+    "message": "CalciteLauncher {version}"
   },
   "app.settings.default-instance-options.environment-variables.description": {
     "message": "Miljövariabler som anges när en instans startas."
@@ -2766,7 +2766,7 @@
     "message": "Annonser gör Modrinth möjligt och finansierar utbetalningar till skapare. Våra partner kan lagra eller komma åt kakor i appen för att rikta annonser och mäta statistik. Du kan välja bort eller hantera dina inställningar nedan."
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "Visa Modrinth App som din nuvarande aktivitet på Discord. Detta påverkar inte Rich Presence som lagts till i instanser av moddar. Kräver en app omstart."
+    "message": "Visa CalciteLauncher som din nuvarande aktivitet på Discord. Detta påverkar inte Rich Presence som lagts till i instanser av moddar. Kräver en app omstart."
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetri"
@@ -3252,7 +3252,7 @@
     "message": "Växla på"
   },
   "app.survey.body": {
-    "message": "Skulle du kunna svara på några frågor angående din upplevelse med Modrinth App?"
+    "message": "Skulle du kunna svara på några frågor angående din upplevelse med CalciteLauncher?"
   },
   "app.survey.footer": {
     "message": "Den här återkopplingen kommer gå direkt till Modrinth-teamet och hjälper till att vägleda framtida uppdateringar!"
@@ -3327,13 +3327,13 @@
     "message": "Synkroniserade resurspaket"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} har laddats ner. Ladda om för att uppdatera nu, eller automatiskt när du stänger Modrinth App."
+    "message": "CalciteLauncher v{version} har laddats ner. Ladda om för att uppdatera nu, eller automatiskt när du stänger CalciteLauncher."
   },
   "app.update-popup.body.linux": {
-    "message": "Modrinth App v{version} är tillgänglig. Använd din pakethanterare för att uppdatera och få tillgång till de senaste funktionerna och buggfixarna!"
+    "message": "CalciteLauncher v{version} är tillgänglig. Använd din pakethanterare för att uppdatera och få tillgång till de senaste funktionerna och buggfixarna!"
   },
   "app.update-popup.body.metered": {
-    "message": "Modrinth App v{version} är nu tillgänglig! Eftersom du använder ett nätverk med datatrafikbegränsningar har vi inte laddat ner det automatiskt."
+    "message": "CalciteLauncher v{version} är nu tillgänglig! Eftersom du använder ett nätverk med datatrafikbegränsningar har vi inte laddat ner det automatiskt."
   },
   "app.update-popup.changelog": {
     "message": "Ändringslogg"
@@ -3516,7 +3516,7 @@
     "message": "Avlänka delad instans"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
-    "message": "Det här raderar den delade instansen från Modrinths servrar. De som använder den i Modrinth App kommer inte längre få uppdateringar, men din lokala instans och dess innehåll är kvar på den här enheten."
+    "message": "Det här raderar den delade instansen från Modrinths servrar. De som använder den i CalciteLauncher kommer inte längre få uppdateringar, men din lokala instans och dess innehåll är kvar på den här enheten."
   },
   "instance.action.create-shortcut": {
     "message": "Skapa genväg"

@@ -222,7 +222,7 @@
     "message": "Verborgen instanties"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
-    "message": "Breng de Modrinth App naar de voorgrond als Minecraft sluit."
+    "message": "Breng de CalciteLauncher naar de voorgrond als Minecraft sluit."
   },
   "app.behavior-settings.refocus-on-game-close.title": {
     "message": "App opnieuw focussen bij sluiten van Minecraft"
@@ -534,7 +534,7 @@
     "message": "Spring erin"
   },
   "app.hosting.update-required.description": {
-    "message": "Je moet updaten om Modrinth Hosting te gebruiken via de Modrinth App"
+    "message": "Je moet updaten om Modrinth Hosting te gebruiken via de CalciteLauncher"
   },
   "app.hosting.update-required.download": {
     "message": "Update aan het downloaden"
@@ -642,7 +642,7 @@
     "message": "Je wijzigingen zijn nog niet gedeeld"
   },
   "app.instance.admonitions.shared-instance.owner-update-body": {
-    "message": "Je hebt vanaf een andere Modrinth App-installatie een update verzonden naar deze gedeelde instantie. Download de nieuwste wijzigingen om deze vanaf hier te blijven beheren."
+    "message": "Je hebt vanaf een andere CalciteLauncher-installatie een update verzonden naar deze gedeelde instantie. Download de nieuwste wijzigingen om deze vanaf hier te blijven beheren."
   },
   "app.instance.admonitions.shared-instance.owner-update-button": {
     "message": "Download update"
@@ -1392,7 +1392,7 @@
     "message": "Stoppen met delen en verlaten van {count} gedeelde instanties"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
-    "message": "{count, plural, one {Hiermee verwijder je de gedeelde instantie van de servers van Modrinth. Mensen die deze gebruiken in de Modrinth App ontvangen geen updates meer, en de instantie wordt verwijderd uit je bibliotheek.} other {Hiermee verwijder je deze gedeelde instanties van de servers van Modrinth. Mensen die ze gebruiken in de Modrinth App ontvangen geen updates meer, en ze worden verwijderd uit je bibliotheek.}}\n"
+    "message": "{count, plural, one {Hiermee verwijder je de gedeelde instantie van de servers van Modrinth. Mensen die deze gebruiken in de CalciteLauncher ontvangen geen updates meer, en de instantie wordt verwijderd uit je bibliotheek.} other {Hiermee verwijder je deze gedeelde instanties van de servers van Modrinth. Mensen die ze gebruiken in de CalciteLauncher ontvangen geen updates meer, en ze worden verwijderd uit je bibliotheek.}}\n"
   },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
     "message": "{count, plural, one {Delen van instantie wordt gestopt...} other {Delen van # instanties wordt gestopt...}}"
@@ -1506,7 +1506,7 @@
     "message": "Gepusht vanaf een andere installatie"
   },
   "app.modal.update-to-play.owner-description": {
-    "message": "Deze wijzigingen zijn gepusht vanaf een andere Modrinth App-installatie. Niet-gepushte wijzigingen aan gedeelde inhoud op deze installatie worden vervangen."
+    "message": "Deze wijzigingen zijn gepusht vanaf een andere CalciteLauncher-installatie. Niet-gepushte wijzigingen aan gedeelde inhoud op deze installatie worden vervangen."
   },
   "app.modal.update-to-play.owner-header": {
     "message": "Update beschikbaar"
@@ -2973,7 +2973,7 @@
     "message": "Wijzigen naar standaard"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Waar Modrinth App instanties en andere bestanden opslaat."
+    "message": "Waar CalciteLauncher instanties en andere bestanden opslaat."
   },
   "app.settings.resource-management.app-directory.modal.admonition-body": {
     "message": "Je kunt de Modrinth-app niet gebruiken terwijl we je gegevens verplaatsen. Dit kan even duren."
@@ -3033,7 +3033,7 @@
     "message": "Fout bij het kopiëren van het pad"
   },
   "app.settings.resource-management.app-directory.pending": {
-    "message": "Uw app-map wordt verplaatst naar {path} de volgende keer dat Modrinth App wordt geopend."
+    "message": "Uw app-map wordt verplaatst naar {path} de volgende keer dat CalciteLauncher wordt geopend."
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "App-folder"
@@ -3672,13 +3672,13 @@
     "message": "Gesyncte bronpakketten"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} is klaar met downloaden. Herlaad om nu te updaten, of automatisch wanneer je de Modrinth App afsluit."
+    "message": "CalciteLauncher v{version} is klaar met downloaden. Herlaad om nu te updaten, of automatisch wanneer je de CalciteLauncher afsluit."
   },
   "app.update-popup.body.linux": {
     "message": "De Modrinth-app v{version} is beschikbaar. Gebruik je pakketbeheerder om bij te werken en zo de nieuwste functies en verbeteringen te krijgen!"
   },
   "app.update-popup.body.metered": {
-    "message": "Modrinth App v{version} is nu beschikbaar! Omdat je nu op een netwerk met datalimiet zit, is de download niet automatisch gestart."
+    "message": "CalciteLauncher v{version} is nu beschikbaar! Omdat je nu op een netwerk met datalimiet zit, is de download niet automatisch gestart."
   },
   "app.update-popup.changelog": {
     "message": "Wijzigingen"
@@ -4287,7 +4287,7 @@
     "message": "Netwerkfout"
   },
   "instance.shared-instance.owner-behind.text": {
-    "message": "Er is een nieuwere versie gepusht vanaf een andere Modrinth App-installatie. Download deze en probeer het opnieuw."
+    "message": "Er is een nieuwere versie gepusht vanaf een andere CalciteLauncher-installatie. Download deze en probeer het opnieuw."
   },
   "instance.shared-instance.owner-behind.title": {
     "message": "Update pushen mislukt"
