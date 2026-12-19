@@ -51,12 +51,13 @@ jobs:
           MODRINTH_API_URL_V3: https://api.modrinth.com/v3/
       - name: Error summary
         if: always()
+        continue-on-error: true
         shell: bash
         run: |
           {
             echo "## Build errors"
             echo '```'
-            sed -E 's/\x1b\[[0-9;]*m//g' build.log | grep -nE -A14 'error(\[E[0-9]+\])?:|panic|failed to run custom build|could not compile' | grep -v 'BUILD FAILED' | head -120
+            sed -E 's/\x1b\[[0-9;]*m//g' build.log | grep -nE -A14 'error(\[E[0-9]+\])?:|panic|failed to run custom build|could not compile' | grep -v 'BUILD FAILED' | head -120 || true
             echo '```'
             echo "Last lines:"
             echo '```'
