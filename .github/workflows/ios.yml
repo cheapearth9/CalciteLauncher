@@ -68,12 +68,16 @@ jobs:
         with: { name: build-log, path: build.log }
       - name: Package unsigned IPA
         run: |
-          ARCHIVE=$(find . "$HOME/Library/Developer/Xcode/Archives" -maxdepth 12 -name '*.xcarchive' 2>/dev/null | head -1)
-          echo "archive: $ARCHIVE"
-          test -n "$ARCHIVE" || { echo "No xcarchive produced, the build failed earlier (see the Build step log)"; exit 1; }
+          APP=$(find "$HOME/Library/Developer/Xcode" apps/app/gen -maxdepth 9 -type d -name 'CalciteLauncher.app' -path '*iphoneos*' 2>/dev/null | head -1)
+          if [ -z "$APP" ]; then
+            ARCHIVE=$(find "$HOME/Library/Developer/Xcode/Archives" apps/app/gen -maxdepth 8 -name '*.xcarchive' 2>/dev/null | head -1)
+            [ -n "$ARCHIVE" ] && APP=$(ls -d "$ARCHIVE"/Products/Applications/*.app | head -1)
+          fi
+          echo "app: $APP"
+          test -n "$APP" || { echo "No .app produced, see the Build step log"; exit 1; }
           rm -rf Payload; mkdir Payload
-          cp -R "$ARCHIVE"/Products/Applications/*.app Payload/
-          zip -qr CalciteLauncher-unsigned.ipa Payload
+          cp -R "$APP" Payload/
+          zip -qry CalciteLauncher-unsigned.ipa Payload
           ls -lh CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with: { name: CalciteLauncher-ipa, path: CalciteLauncher-unsigned.ipa }
