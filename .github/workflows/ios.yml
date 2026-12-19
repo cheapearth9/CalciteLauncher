@@ -89,5 +89,4 @@ jobs:
           TAG="build-${{ github.run_number }}"
           gh release create "$TAG" CalciteLauncher-unsigned.ipa \
             --title "CalciteLauncher build ${{ github.run_number }}" \
-            --notes "Unsigned IPA from ${GITHUB_SHA::7}. Sideload with SideStore or LiveContainer." \
-            --prerelease
+            --notes "Unsigned IPA from ${GITHUB_SHA::7}. Sideload with SideStore or LiveContainer."
