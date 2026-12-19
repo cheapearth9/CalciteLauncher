@@ -268,6 +268,8 @@ function showInstanceDefaults(tab: InstanceDefaultsTab): void {
 
 defineExpose({ show, showProfile, showFeatureFlags, showSyncedOptions, showInstanceDefaults })
 
+const buildNumber: string = import.meta.env.VITE_BUILD_NUMBER ?? ''
+
 const { progress, version: downloadingVersion } = injectAppUpdateDownloadProgress()
 
 const { data: appInfo } = useQuery({
@@ -367,10 +369,15 @@ const messages = defineMessages({
 					</button>
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">
-							{{ formatMessage(messages.appVersion, { version: appInfo.version }) }}
+							{{
+								formatMessage(messages.appVersion, {
+									version: buildNumber ? `${appInfo.version} (build ${buildNumber})` : appInfo.version,
+								})
+							}}
 						</p>
 						<p class="m-0">
 							<span v-if="appInfo.osPlatform === 'macos'">{{ formatMessage(messages.macos) }}</span>
+							<span v-else-if="appInfo.osPlatform === 'ios'">iOS</span>
 							<span v-else class="capitalize">{{ appInfo.osPlatform }}</span>
 							{{ appInfo.osVersion }}
 						</p>

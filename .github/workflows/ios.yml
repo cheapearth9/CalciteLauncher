@@ -25,6 +25,15 @@ jobs:
         working-directory: .
       - name: Use Modrinth's public API endpoints (compile-time config)
         run: cp packages/app-lib/.env.prod packages/app-lib/.env
+      - name: Next build number (only successful builds create releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=$(gh release list --limit 1000 --json tagName --jq '[.[].tagName | select(startswith("build-")) | ltrimstr("build-") | tonumber] | max // 0')
+          N=$((LAST + 1))
+          echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
+          echo "VITE_BUILD_NUMBER=$N" > apps/app-frontend/.env.production.local
+          echo "Build number: $N"
       - name: Make xcodebuild skip signing
         run: |
           mkdir -p "$HOME/bin"
@@ -86,7 +95,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${{ github.run_number }}"
+          TAG="build-$BUILD_NUMBER"
           gh release create "$TAG" CalciteLauncher-unsigned.ipa \
-            --title "CalciteLauncher build ${{ github.run_number }}" \
+            --title "CalciteLauncher 1.0.0 (build $BUILD_NUMBER)" \
             --notes "Unsigned IPA from ${GITHUB_SHA::7}. Sideload with SideStore or LiveContainer."
