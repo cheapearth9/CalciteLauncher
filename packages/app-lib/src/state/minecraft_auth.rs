@@ -461,7 +461,7 @@ pub const OFFLINE_ACCOUNT_MARKER: &str = "calcite-offline";
 
 /// Vanilla's offline player UUID: MD5 of `OfflinePlayer:<name>` as a v3 UUID.
 fn offline_uuid(name: &str) -> Uuid {
-    use md_5::{Digest, Md5};
+    use md5::{Digest, Md5};
     let hash: [u8; 16] = Md5::digest(format!("OfflinePlayer:{name}").as_bytes()).into();
     uuid::Builder::from_md5_bytes(hash).into_uuid()
 }

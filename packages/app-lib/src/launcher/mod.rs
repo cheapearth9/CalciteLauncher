@@ -1399,7 +1399,10 @@ pub async fn launch_minecraft(
         if let Some(window) = window {
             let settings = crate::state::Settings::get(&state.pool).await?;
             if settings.hide_on_process_start {
+                #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 window.minimize()?;
+                #[cfg(any(target_os = "ios", target_os = "android"))]
+                let _ = &window;
             }
         }
     }

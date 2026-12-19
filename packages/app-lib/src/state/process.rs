@@ -1183,6 +1183,7 @@ impl Process {
                 && let Some(window) =
                     crate::EventState::get_main_window().await?
             {
+                #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 window.unminimize()?;
                 window.set_focus()?;
             }
