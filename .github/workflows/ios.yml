@@ -87,6 +87,23 @@ jobs:
           test -n "$APP" || { echo "No .app produced, see the Build step log"; exit 1; }
           rm -rf Payload; mkdir Payload
           cp -R "$APP" Payload/
+          # Bundle Java runtimes 8/17/21/25 (iOS builds from the Amethyst project)
+          APPDIR=$(ls -d Payload/*.app | head -1)
+          mkdir -p "$APPDIR/java_runtimes"
+          mkdir -p jre_dl && cd jre_dl
+          for v in 8 17 21 25; do
+            if curl -fsSL -o jre$v.zip "https://assets.angelauramc.dev/openjdk/ios-arm64/jre$v-ios-aarch64.zip"; then
+              mkdir -p "x$v" && unzip -q jre$v.zip -d "x$v"
+              mkdir -p "../$APPDIR/java_runtimes/java-$v-openjdk"
+              tar xf $(find "x$v" -name 'jre*.tar.xz' | head -1) -C "../$APPDIR/java_runtimes/java-$v-openjdk"
+              echo "bundled JRE $v"
+            else
+              echo "::warning::could not download JRE $v"
+            fi
+          done
+          cd ..
+          rm -rf "$APPDIR"/java_runtimes/java-*-openjdk/{bin,include,man,legal,lib/{ct.sym,src.zip,tools.jar}} || true
+          du -sh "$APPDIR/java_runtimes" || true
           zip -qry CalciteLauncher-unsigned.ipa Payload
           ls -lh CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
