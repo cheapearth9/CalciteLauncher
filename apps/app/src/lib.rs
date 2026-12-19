@@ -135,8 +135,13 @@ async fn set_restart_after_pending_update(
 
 // if Tauri app is called with arguments, then those arguments will be treated as commands
 // ie: deep links or filepaths for .mrpacks
+#[cfg(target_os = "ios")]
+mod ios_sc_stub;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "ios")]
+    ios_sc_stub::init();
     match modrinth_sandbox::helper::run_default() {
         Ok(true) => return,
         Ok(false) => {}
