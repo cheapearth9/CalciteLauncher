@@ -21,6 +21,10 @@ mod thumbnails;
 pub mod users;
 pub mod utils;
 
+#[cfg(desktop)]
+pub mod ads;
+#[cfg(mobile)]
+#[path = "ads_mobile.rs"]
 pub mod ads;
 #[cfg(target_os = "macos")]
 mod ads_occlusion_macos;

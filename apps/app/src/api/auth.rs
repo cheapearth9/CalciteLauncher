@@ -122,7 +122,7 @@ enum SignInOutcome {
 async fn sign_in<R: Runtime>(
     _app: &tauri::AppHandle<R>,
 ) -> theseus::Result<SignInOutcome> {
-    Err(theseus::ErrorKind::OtherError(
+    Err(theseus::ErrorKind::InputError(
         "Microsoft sign-in is not implemented on iOS yet".to_string(),
     )
     .into())
