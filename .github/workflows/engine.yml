@@ -1,0 +1,46 @@
+name: Engine natives (Amethyst)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  natives:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Amethyst engine sources
+        run: |
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/AngelAuraMC/Amethyst-iOS.git engine-src
+          cd engine-src && git log --oneline | head -1
+      - name: Tools
+        run: brew install cmake ldid || true
+      - name: Build MobileGlues
+        working-directory: engine-src
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p Natives/build/mobileglues
+          cd Natives/build/mobileglues
+          cmake -DMACOS=1 -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+            -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+            -DCMAKE_C_FLAGS="-arch arm64" "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/"
+          cmake --build . --config RelWithDebInfo -j4 --target mobileglues
+          cp libmobileglues.dylib ../libmobileglues.dylib
+          cp "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/libraries/ios/libspirv-cross-c-shared.0.dylib" ../
+      - name: Build Amethyst natives
+        working-directory: engine-src/Natives/build
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin \
+            -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_C_FLAGS="-arch arm64" \
+            -DCONFIG_BRANCH=calcite -DCONFIG_COMMIT=calcite -DCONFIG_RELEASE=1 .. 2>&1 | tail -30
+          cmake --build . --config Release -j4 2>&1 | tee ../../natives.log | tail -60
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out && cp -R engine-src/Natives/build/*.dylib engine-src/Natives/build/AngelAuraAmethyst* out/ 2>/dev/null || true
+          ls -lhR out | head -40
+          grep -E "error:|Error " engine-src/natives.log 2>/dev/null | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: engine-natives, path: out }
