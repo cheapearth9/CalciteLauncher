@@ -539,7 +539,6 @@ fn build_engine() {
         .flag("-fobjc-arc")
         .flag("-fcommon")
         .flag("-w")
-        .flag("-fmodules")
         .define("CALCITE_ENGINE", "1");
     for inc in [
         "", "external/AFNetworking/AFNetworking", "external/AFNetworking/UIKit+AFNetworking",
