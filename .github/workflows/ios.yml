@@ -43,25 +43,23 @@ jobs:
           (cd engine-src/Natives/build/mobileglues && cmake -DMACOS=1 -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_C_FLAGS="-arch arm64" "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/" && cmake --build . --config RelWithDebInfo -j4 --target mobileglues && cp libmobileglues.dylib ../ && cp "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/libraries/ios/libspirv-cross-c-shared.0.dylib" ../)
           (cd engine-src/Natives/build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_C_FLAGS="-arch arm64" -DCONFIG_BRANCH=calcite -DCONFIG_COMMIT=calcite -DCONFIG_RELEASE=1 .. && cmake --build . --config Release -j4 --target awt_headless awt_xawt tinygl4angle AFNetworking AmethystAccountJNI)
           echo "CALCITE_ENGINE_DIR=$GITHUB_WORKSPACE/engine-src/Natives" >> "$GITHUB_ENV"
-      - name: Fetch Amethyst runtime resources (Java launcher jars, natives)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build Amethyst Java launcher and collect runtime resources
         run: |
-          mkdir -p engine-res && cd engine-res
-          gh release list --repo AngelAuraMC/Amethyst-iOS --limit 5
-          TAG=$(gh release list --repo AngelAuraMC/Amethyst-iOS --limit 20 --json tagName,isPrerelease --jq '[.[]|select(.isPrerelease==false)][0].tagName')
-          echo "using $TAG"
-          gh release view "$TAG" --repo AngelAuraMC/Amethyst-iOS --json assets --jq '.assets[]|.name+" "+(.size|tostring)'
-          gh release download "$TAG" --repo AngelAuraMC/Amethyst-iOS --pattern '*.ipa' --dir . || true
-          IPA=$(ls *.ipa 2>/dev/null | grep -vi trollstore | head -1)
-          [ -z "$IPA" ] && IPA=$(ls *.ipa | head -1)
-          echo "ipa: $IPA"
-          unzip -q "$IPA" -d x
-          APP=$(ls -d x/Payload/*.app | head -1)
-          ls "$APP" | head -80
-          ls "$APP/Frameworks" | head -60
-          mv "$APP" ../amethyst-app
+          make -C engine-src/JavaApp BOOTJDK="$JAVA_HOME" 2>&1 | tail -15
+          R=amethyst-bundle
+          mkdir -p $R/libs $R/libs_caciocavallo $R/libs_caciocavallo17 $R/Frameworks
+          cp -R engine-src/JavaApp/libs/others/* $R/libs/
+          cp engine-src/JavaApp/build/*.jar $R/libs/
+          cp -R engine-src/JavaApp/libs/caciocavallo/* $R/libs_caciocavallo/
+          cp -R engine-src/JavaApp/libs/caciocavallo17/* $R/libs_caciocavallo17/
+          cp -R engine-src/Natives/resources/Frameworks/* $R/Frameworks/ 2>/dev/null || true
+          cp engine-src/Natives/build/*.dylib $R/Frameworks/ 2>/dev/null || true
+          cp engine-src/Natives/resources/*.js $R/ 2>/dev/null || true
+          ls $R $R/libs $R/Frameworks | head -80
       - name: Make xcodebuild skip signing
         run: |
           mkdir -p "$HOME/bin"
@@ -118,6 +116,9 @@ jobs:
           # Bundle Java runtimes 8/17/21/25 (iOS builds from the Amethyst project)
           APPDIR=$(ls -d Payload/*.app | head -1)
           mkdir -p "$APPDIR/java_runtimes"
+          cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
+          mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
+          cp "$GITHUB_WORKSPACE"/amethyst-bundle/*.js "$APPDIR/" 2>/dev/null || true
           mkdir -p jre_dl && cd jre_dl
           for v in 8 17 21 25; do
             if curl -fsSL -o jre$v.zip "https://assets.angelauramc.dev/openjdk/ios-arm64/jre$v-ios-aarch64.zip"; then
