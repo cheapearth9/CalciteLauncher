@@ -515,6 +515,7 @@ fn main() {
 /// Compiles the Amethyst iOS engine (Objective-C) into this crate's static library.
 /// Only active when `CALCITE_ENGINE_DIR` points at Amethyst's `Natives` directory.
 fn build_engine() {
+    println!("cargo:rustc-check-cfg=cfg(calcite_engine)");
     println!("cargo:rerun-if-env-changed=CALCITE_ENGINE_DIR");
     println!("cargo:rerun-if-changed=engine/glue.m");
     let target = std::env::var("TARGET").unwrap_or_default();
@@ -522,7 +523,9 @@ fn build_engine() {
     if !target.contains("apple-ios") {
         return;
     }
+    println!("cargo:rustc-check-cfg=cfg(calcite_engine)");
     println!("cargo:rustc-cfg=calcite_engine");
+    println!("cargo:warning=CALCITE engine enabled from {dir}");
     let root = std::path::PathBuf::from(&dir);
     let mut build = cc::Build::new();
     build

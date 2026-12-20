@@ -60,6 +60,7 @@ tauri-plugin-window-state = { workspace = true }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 core-foundation-sys = "0.8"
+libc = { workspace = true }
 
 [dev-dependencies]
 rustls = { workspace = true, features = ["std"] }
