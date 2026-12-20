@@ -137,15 +137,12 @@ async fn set_restart_after_pending_update(
 // ie: deep links or filepaths for .mrpacks
 #[cfg(target_os = "ios")]
 mod ios_sc_stub;
-<<<<<<< HEAD
 #[cfg(all(target_os = "ios", calcite_engine))]
 unsafe extern "C" {
     fn calcite_engine_probe() -> i32;
 }
-=======
 #[cfg(target_os = "ios")]
 mod ios_jit;
->>>>>>> main
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
