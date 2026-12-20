@@ -519,7 +519,14 @@ fn build_engine() {
     println!("cargo:rerun-if-env-changed=CALCITE_ENGINE_DIR");
     println!("cargo:rerun-if-changed=engine/glue.m");
     let target = std::env::var("TARGET").unwrap_or_default();
-    let Ok(dir) = std::env::var("CALCITE_ENGINE_DIR") else { return };
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
+    let default_dir = std::path::Path::new(&manifest).join("../../engine-src/Natives");
+    println!("cargo:rerun-if-changed={}", default_dir.display());
+    let dir = match std::env::var("CALCITE_ENGINE_DIR") {
+        Ok(d) => d,
+        Err(_) if default_dir.is_dir() => default_dir.to_string_lossy().to_string(),
+        Err(_) => return,
+    };
     if !target.contains("apple-ios") {
         return;
     }
