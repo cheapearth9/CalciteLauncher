@@ -63,7 +63,21 @@
 			}
 		],
 		"iOS": {
-			"minimumSystemVersion": "16.0"
+			"minimumSystemVersion": "16.0",
+			"frameworks": [
+				"GameController",
+				"CoreMotion",
+				"AVFoundation",
+				"AuthenticationServices",
+				"CoreImage",
+				"UniformTypeIdentifiers",
+				"SafariServices",
+				"IOKit",
+				"SystemConfiguration",
+				"WebKit",
+				"QuartzCore",
+				"CoreGraphics"
+			]
 		}
 	},
 	"productName": "CalciteLauncher",
