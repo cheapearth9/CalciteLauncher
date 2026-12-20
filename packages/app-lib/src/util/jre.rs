@@ -192,7 +192,49 @@ pub async fn get_all_jre(
 pub async fn get_all_jre(
     _java_versions_dir: &Path,
 ) -> Result<Vec<JavaVersion>, JREError> {
-    Ok(Vec::new())
+    Ok(ios_bundled_runtimes())
+}
+
+/// Directory inside the app bundle that holds the bundled iOS runtimes
+/// (`java-8-openjdk`, `java-17-openjdk`, `java-21-openjdk`, `java-25-openjdk`).
+#[cfg(target_os = "ios")]
+pub fn ios_runtimes_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?.join("java_runtimes");
+    dir.is_dir().then_some(dir)
+}
+
+/// Pseudo "java executable" path for a bundled runtime. iOS has no `java`
+/// binary; the JVM is loaded in-process, so this path is only an identifier.
+#[cfg(target_os = "ios")]
+pub fn ios_bundled_java_path(major: u32) -> Option<PathBuf> {
+    let dir = ios_runtimes_dir()?.join(format!("java-{major}-openjdk"));
+    dir.is_dir().then(|| dir.join("bin").join("java"))
+}
+
+#[cfg(target_os = "ios")]
+fn ios_bundled_runtimes() -> Vec<JavaVersion> {
+    [8u32, 17, 21, 25]
+        .into_iter()
+        .filter_map(|major| {
+            let path = ios_bundled_java_path(major)?;
+            Some(JavaVersion {
+                parsed_version: major,
+                version: major.to_string(),
+                architecture: "aarch64".to_string(),
+                path: path.to_string_lossy().to_string(),
+            })
+        })
+        .collect()
+}
+
+/// Resolve a path that points into the bundled runtimes without executing it.
+#[cfg(target_os = "ios")]
+fn ios_check_bundled(path: &Path) -> Option<JavaVersion> {
+    let text = path.to_string_lossy();
+    ios_bundled_runtimes()
+        .into_iter()
+        .find(|j| text.contains(&format!("java-{}-openjdk", j.parsed_version)))
 }
 
 // Gets all JREs from the PATH env variable
@@ -259,6 +301,17 @@ pub async fn check_java_at_filepaths(
 // If no such path exists, or no such valid java at this path exists, returns None
 #[tracing::instrument]
 pub async fn check_java_at_filepath(path: &Path) -> crate::Result<JavaVersion> {
+    #[cfg(target_os = "ios")]
+    {
+        return ios_check_bundled(path)
+            .ok_or_else(|| JREError::NoExecutable(path.to_path_buf()).into());
+    }
+    #[cfg(not(target_os = "ios"))]
+    check_java_at_filepath_exec(path).await
+}
+
+#[cfg(not(target_os = "ios"))]
+async fn check_java_at_filepath_exec(path: &Path) -> crate::Result<JavaVersion> {
     // Attempt to canonicalize the potential java filepath
     // If it fails, this path does not exist and None is returned (no Java here)
     let path = io::canonicalize(path)?;

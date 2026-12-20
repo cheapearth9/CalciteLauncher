@@ -86,6 +86,8 @@ const messages = defineMessages({
 <style scoped>
 .app-title-bar {
 	height: var(--top-bar-height);
+	padding-top: env(safe-area-inset-top, 0px);
+	padding-left: env(safe-area-inset-left, 0px);
 	padding-right: var(--window-controls-width, 0px);
 }
 </style>

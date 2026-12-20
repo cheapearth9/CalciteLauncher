@@ -9,30 +9,6 @@
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
-		<div v-if="pasteStage" class="flex flex-col gap-2">
-			<span class="text-sm">
-				Sign in in the browser. When you reach a blank page, copy its address and paste it here.
-			</span>
-			<div class="flex gap-2">
-				<input
-					v-model="pastedLink"
-					class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
-					placeholder="Paste address"
-					@keyup.enter="finishPaste()"
-				/>
-				<Button color="brand" :disabled="!pastedLink" @click="finishPaste()">Done</Button>
-			</div>
-		</div>
-		<div class="flex gap-2">
-			<input
-				v-model="offlineName"
-				class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
-				maxlength="16"
-				placeholder="Offline username"
-				@keyup.enter="addOffline()"
-			/>
-			<Button :disabled="offlineName.trim().length < 3" @click="addOffline()">Offline</Button>
-		</div>
 	</div>
 	<Accordion
 		v-else
@@ -104,19 +80,62 @@
 					<PlusIcon />
 					{{ formatMessage(messages.addAccount) }}
 				</Button>
-				<div class="flex gap-2">
-					<input
-						v-model="offlineName"
-						class="min-w-0 flex-1 rounded-xl bg-button-bg px-3 py-2"
-						maxlength="16"
-						placeholder="Offline username"
-						@keyup.enter="addOffline()"
-					/>
-					<Button :disabled="offlineName.trim().length < 3" @click="addOffline()">Offline</Button>
-				</div>
 			</div>
 		</div>
 	</Accordion>
+	<Teleport to="body">
+		<div
+			v-if="showChoice"
+			class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4"
+			@click.self="closeChoice()"
+		>
+			<div
+				class="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-surface-5 bg-bg-raised p-5 text-primary"
+			>
+				<div class="flex items-center justify-between">
+					<span class="text-lg font-bold text-contrast">Sign in to Minecraft</span>
+					<button class="cursor-pointer border-0 bg-transparent text-xl text-secondary" @click="closeChoice()">
+						&times;
+					</button>
+				</div>
+				<div class="flex flex-col gap-2 rounded-xl bg-button-bg p-3">
+					<span class="font-semibold text-contrast">Microsoft account</span>
+					<span class="text-sm text-secondary">Play online with your purchased Minecraft account.</span>
+					<Button v-if="!pasteStage" color="brand" :disabled="loginDisabled" @click="microsoftLogin()">
+						<LogInIcon /> Sign in with Microsoft
+					</Button>
+					<template v-else>
+						<span class="text-sm">
+							Sign in in the browser. When you reach a blank page, copy its address and paste it here.
+						</span>
+						<div class="flex gap-2">
+							<input
+								v-model="pastedLink"
+								class="min-w-0 flex-1 rounded-xl bg-bg px-3 py-2"
+								placeholder="Paste address"
+								@keyup.enter="finishPaste()"
+							/>
+							<Button color="brand" :disabled="!pastedLink" @click="finishPaste()">Done</Button>
+						</div>
+					</template>
+				</div>
+				<div class="flex flex-col gap-2 rounded-xl bg-button-bg p-3">
+					<span class="font-semibold text-contrast">Offline account</span>
+					<span class="text-sm text-secondary">Pick any username. Online-only servers won't accept it.</span>
+					<div class="flex gap-2">
+						<input
+							v-model="offlineName"
+							class="min-w-0 flex-1 rounded-xl bg-bg px-3 py-2"
+							maxlength="16"
+							placeholder="Offline username"
+							@keyup.enter="addOffline()"
+						/>
+						<Button :disabled="offlineName.trim().length < 3" @click="addOffline()">Play offline</Button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</Teleport>
 </template>
 
 <script setup lang="ts">
@@ -277,11 +296,23 @@ async function finishPaste() {
 	if (loggedIn) {
 		pastedLink.value = ''
 		pasteStage.value = false
+		showChoice.value = false
 		await setAccount(loggedIn)
 	}
 }
 
-async function login() {
+const showChoice = ref(false)
+
+function login() {
+	showChoice.value = true
+}
+
+function closeChoice() {
+	showChoice.value = false
+	pasteStage.value = false
+}
+
+async function microsoftLogin() {
 	if (await is_mobile().catch(() => false)) {
 		await begin_mobile_login().catch(handleSevereError)
 		pasteStage.value = true
@@ -291,6 +322,7 @@ async function login() {
 	const loggedIn = await login_flow().catch(handleSevereError)
 
 	if (loggedIn) {
+		showChoice.value = false
 		await setAccount(loggedIn)
 	}
 
@@ -303,6 +335,7 @@ async function addOffline() {
 	const created = await add_offline_account(offlineName.value).catch(handleError)
 	if (created) {
 		offlineName.value = ''
+		showChoice.value = false
 		await refreshValues()
 		await setAccount(created)
 	}

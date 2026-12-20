@@ -1,4 +1,5 @@
 <script setup>
+import { isMobileDevice } from '@/platform/window'
 import { ModrinthApiError } from '@modrinth/api-client'
 import {
 	ArrowBigUpDashIcon,
@@ -241,7 +242,13 @@ const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
 const credentials = ref()
 const storedModrinthAccounts = ref([])
 let credentialsRefreshId = 0
-const sidebarToggled = ref(true)
+const isNarrowScreen = ref(typeof window !== 'undefined' && window.innerWidth < 760)
+if (typeof window !== 'undefined') {
+	window.addEventListener('resize', () => {
+		isNarrowScreen.value = window.innerWidth < 760
+	})
+}
+const sidebarToggled = ref(!isNarrowScreen.value)
 watch(
 	() => appSettings.toggleSidebar,
 	(toggleSidebar) => {
@@ -250,9 +257,10 @@ watch(
 )
 const forceSidebar = computed(
 	() =>
-		route.path.startsWith('/browse') ||
+		!isNarrowScreen.value &&
+		(route.path.startsWith('/browse') ||
 		route.path.startsWith('/project') ||
-		route.path.startsWith('/user'),
+			route.path.startsWith('/user')),
 )
 const sidebarVisible = computed(() => sidebarToggled.value || forceSidebar.value)
 const hostingRouteActive = computed(() => route.path.startsWith('/hosting'))
@@ -476,7 +484,7 @@ const isMaximized = ref(false)
 const isFullscreen = ref(false)
 
 watch([os, isFullscreen], ([osName, fullscreen]) => {
-	document.documentElement.classList.toggle('mac-traffic-lights', osName === 'MacOS' && !fullscreen)
+	document.documentElement.classList.toggle('mac-traffic-lights', osName === 'MacOS' && !fullscreen && !isMobileDevice)
 })
 
 const authUnreachableDebug = useDebugLogger('AuthReachableChecker')
@@ -2303,8 +2311,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 <style scoped>
 .app-grid-layout,
 .app-contents {
-	--top-bar-height: 3rem;
-	--left-bar-width: 4rem;
+	--top-bar-height: calc(3rem + env(safe-area-inset-top, 0px));
+	--left-bar-width: calc(4rem + env(safe-area-inset-left, 0px));
 	--right-bar-width: 300px;
 }
 
@@ -2317,6 +2325,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	/*z-index: 0; */
 	background-color: var(--color-raised-bg);
 	height: 100vh;
+	height: 100dvh;
 }
 
 .app-grid-navbar {

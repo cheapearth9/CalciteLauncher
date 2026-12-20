@@ -20,7 +20,8 @@ const emit = defineEmits<{
 }>()
 
 useResizeObserver(upgradeLink, () => {
-	emit('upgrade-height', upgradeLink.value?.getBoundingClientRect().height ?? 0)
+	// The button sits in the normal flow above the ad, so the list needs no extra padding.
+	emit('upgrade-height', 0)
 })
 
 let devicePixelRatioWatcher: MediaQueryList | null = null
@@ -58,10 +59,10 @@ function updateAdPosition() {
 	<a
 		ref="upgradeLink"
 		href="https://modrinth.plus?app"
-		class="absolute bottom-[250px] w-full flex justify-center items-center gap-1 px-4 py-3 text-purple font-medium hover:underline z-10"
+		class="mx-3 mb-2 mt-1 flex items-center justify-center gap-2 rounded-xl border border-solid border-purple/40 bg-purple/15 px-4 py-2 text-sm font-semibold text-purple no-underline transition-[filter] hover:brightness-125 z-10"
 		target="_blank"
 	>
-		<ArrowBigUpDashIcon class="text-2xl" />
+		<ArrowBigUpDashIcon class="size-5" />
 		{{ formatMessage(messages.upgradeToModrinthPlus) }}
 	</a>
 	<div

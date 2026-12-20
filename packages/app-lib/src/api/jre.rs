@@ -390,6 +390,31 @@ async fn auto_install_java_inner(
     show_loading: bool,
     reporter: Option<InstallProgressReporter>,
 ) -> crate::Result<PathBuf> {
+    #[cfg(target_os = "ios")]
+    {
+        // iOS ships its runtimes inside the app; nothing to download.
+        let _ = (&show_loading, &reporter);
+        let wanted = [8u32, 17, 21, 25]
+            .into_iter()
+            .find(|v| *v >= java_version)
+            .unwrap_or(25);
+        return match jre::ios_bundled_java_path(wanted) {
+            Some(path) => Ok(path),
+            None => bail!(ErrorKind::InputError(format!(
+                "Java {wanted} is not bundled in this build"
+            ))),
+        };
+    }
+    #[cfg(not(target_os = "ios"))]
+    auto_install_java_inner_download(java_version, show_loading, reporter).await
+}
+
+#[cfg(not(target_os = "ios"))]
+async fn auto_install_java_inner_download(
+    java_version: u32,
+    show_loading: bool,
+    reporter: Option<InstallProgressReporter>,
+) -> crate::Result<PathBuf> {
     let state = State::get().await?;
     let _runtime_lease = state.content_store.runtime_cache_lock.read().await;
 
