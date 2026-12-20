@@ -17,6 +17,7 @@
 			<span class="text-sm text-contrast"> {{ formatMessage(messages.offline) }} </span>
 		</div>
 		<AppUpdateButton />
+		<AccountChip />
 		<div
 			class="flex border-surface-5 text-sm font-medium items-center gap-2 py-1.5 px-3 rounded-xl border"
 		>
@@ -122,6 +123,7 @@
 </template>
 
 <script setup lang="ts">
+import AccountChip from './account-chip.vue'
 import {
 	DownloadIcon,
 	DropdownIcon,

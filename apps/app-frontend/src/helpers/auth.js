@@ -1,3 +1,5 @@
+import { isMobileDevice } from '@/platform/window'
+import { openSignInChoice } from '@/platform/signin-choice'
 /**
  * All theseus API calls return serialized values (both return values and errors);
  * So, for example, addDefaultInstance creates a blank instance object, where the Rust struct is serialized,
@@ -30,6 +32,10 @@ export async function check_reachable() {
  * @property {string} user_code - The code to enter on the verification_uri page.
  */
 export async function login() {
+	if (isMobileDevice) {
+		openSignInChoice()
+		return null
+	}
 	return await invoke('plugin:auth|login')
 }
 

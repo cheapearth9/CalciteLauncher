@@ -1014,6 +1014,12 @@ pub async fn launch_minecraft(
     mut quick_play_type: QuickPlayType,
     state: &Arc<State>,
 ) -> crate::Result<ProcessMetadata> {
+    #[cfg(target_os = "ios")]
+    {
+        bail!(ErrorKind::LauncherError(
+            "The game engine is not included in this build yet, so Minecraft can't start. Instances, mods and accounts work; launching is coming in a later build.".to_string()
+        ));
+    }
     let instance = &context.instance;
     let content_set = &context.applied_content_set;
 
