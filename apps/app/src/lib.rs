@@ -137,10 +137,15 @@ async fn set_restart_after_pending_update(
 // ie: deep links or filepaths for .mrpacks
 #[cfg(target_os = "ios")]
 mod ios_sc_stub;
+#[cfg(target_os = "ios")]
+mod ios_jit;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "ios")]
+    if ios_jit::init() {
+        return;
+    }
     ios_sc_stub::init();
     match modrinth_sandbox::helper::run_default() {
         Ok(true) => return,
