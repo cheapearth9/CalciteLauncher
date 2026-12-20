@@ -66,6 +66,7 @@ rustls = { workspace = true, features = ["std"] }
 
 [build-dependencies]
 tauri-build = { workspace = true, features = ["codegen"] }
+cc = "1"
 
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies.tauri-plugin-updater]
 workspace = true

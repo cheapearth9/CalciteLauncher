@@ -1,6 +1,7 @@
 use tauri_build::{DefaultPermissionRule, InlinedPlugin};
 
 fn main() {
+    build_engine();
     // Sadly, there is no better way to do it right now
     // You could try parsing source code here and detecting #[tauri::command]
     // But I think it's not worth it
@@ -509,4 +510,63 @@ fn main() {
             ),
     )
     .expect("Failed to run tauri-build");
+}
+
+/// Compiles the Amethyst iOS engine (Objective-C) into this crate's static library.
+/// Only active when `CALCITE_ENGINE_DIR` points at Amethyst's `Natives` directory.
+fn build_engine() {
+    println!("cargo:rerun-if-env-changed=CALCITE_ENGINE_DIR");
+    println!("cargo:rerun-if-changed=engine/glue.m");
+    let target = std::env::var("TARGET").unwrap_or_default();
+    let Ok(dir) = std::env::var("CALCITE_ENGINE_DIR") else { return };
+    if !target.contains("apple-ios") {
+        return;
+    }
+    println!("cargo:rustc-cfg=calcite_engine");
+    let root = std::path::PathBuf::from(&dir);
+    let mut build = cc::Build::new();
+    build
+        .flag("-fobjc-arc")
+        .flag("-fcommon")
+        .flag("-w")
+        .flag("-fmodules")
+        .define("CALCITE_ENGINE", "1");
+    for inc in [
+        "", "external/AFNetworking/AFNetworking", "external/AFNetworking/UIKit+AFNetworking",
+        "external/DBNumberedSlider/Classes", "external/NRFileManager", "external/UnzipKit",
+        "external/fishhook", "external/lzma", "external/mesa", "external/AltKit",
+        "external/Apple", "external/ballpa1n", "external/ballpa1n/wrapped", "external/mach",
+    ] {
+        build.include(root.join(inc));
+    }
+    let skip = ["main.m", "AppDelegate.m", "SceneDelegate.m", "non_darwin_utils.m"];
+    let mut files: Vec<std::path::PathBuf> = Vec::new();
+    for sub in ["", "customcontrols", "input", "authenticator", "ctxbridges"] {
+        let Ok(rd) = std::fs::read_dir(root.join(sub)) else { continue };
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = p.file_name().unwrap().to_string_lossy().to_string();
+            if p.extension().is_some_and(|x| x == "m")
+                && !skip.contains(&name.as_str())
+                && name != "MinecraftAccountJNI.m"
+            {
+                files.push(p);
+            }
+        }
+    }
+    for f in [
+        "external/DBNumberedSlider/Classes/DBNumberedSlider.m",
+        "external/NRFileManager/NSFileManager+NRFileManager.m",
+        "external/fishhook/fishhook.c",
+        "external/ballpa1n/HostManager.c",
+        "external/ballpa1n/wrapped/HostManagerBridge.m",
+        "external/mach/mach_excServer.c",
+    ] {
+        files.push(root.join(f));
+    }
+    for f in &files {
+        build.file(f);
+    }
+    build.file("engine/glue.m");
+    build.compile("calcite_engine");
 }
