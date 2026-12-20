@@ -337,6 +337,13 @@ impl State {
             FetchSemaphore(Semaphore::new(settings.max_concurrent_downloads));
 
         tracing::info!("Initializing directories");
+        // iOS container paths change on reinstall/re-sign, so a stored absolute path can
+        // point into another app's container. The app directory is not user-selectable there.
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        {
+            settings.custom_dir = None;
+            settings.prev_custom_dir = None;
+        }
         DirectoryInfo::move_launcher_directory(
             &mut settings,
             &pool,
