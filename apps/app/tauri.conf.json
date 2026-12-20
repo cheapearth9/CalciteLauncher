@@ -73,10 +73,7 @@
 				"UniformTypeIdentifiers",
 				"SafariServices",
 				"IOKit",
-				"SystemConfiguration",
-				"WebKit",
-				"QuartzCore",
-				"CoreGraphics"
+				"SystemConfiguration"
 			]
 		}
 	},
