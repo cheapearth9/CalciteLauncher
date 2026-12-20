@@ -61,7 +61,7 @@ jobs:
         run: |
           set -o pipefail
           export CARGO_TERM_COLOR=never
-          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging --config '{"bundle":{"iOS":{"frameworks":["GameController","CoreMotion","AVFoundation","AuthenticationServices","CoreImage","UniformTypeIdentifiers","SafariServices"]}}}' 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
+          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging --config '{"bundle":{"iOS":{"frameworks":["GameController","CoreMotion","AVFoundation","AuthenticationServices","CoreImage","UniformTypeIdentifiers","SafariServices","IOKit"]}}}' 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
         working-directory: apps/app
         env:
           MODRINTH_URL: https://modrinth.com/
