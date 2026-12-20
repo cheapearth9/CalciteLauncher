@@ -517,7 +517,7 @@ fn main() {
 fn build_engine() {
     println!("cargo:rustc-check-cfg=cfg(calcite_engine)");
     println!("cargo:rerun-if-env-changed=CALCITE_ENGINE_DIR");
-    println!("cargo:rerun-if-changed=engine/glue.m");
+    println!("cargo:rerun-if-changed=engine");
     let target = std::env::var("TARGET").unwrap_or_default();
     let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
     let default_dir = std::path::Path::new(&manifest).join("../../engine-src/Natives");
@@ -577,6 +577,22 @@ fn build_engine() {
     for f in &files {
         build.file(f);
     }
+    for sub in ["external/AFNetworking/AFNetworking", "external/AFNetworking/UIKit+AFNetworking"] {
+        if let Ok(rd) = std::fs::read_dir(root.join(sub)) {
+            for e in rd.flatten() {
+                if e.path().extension().is_some_and(|x| x == "m") {
+                    build.file(e.path());
+                }
+            }
+        }
+    }
     build.file("engine/glue.m");
+    build.file("engine/stubs.m");
+    for fw in [
+        "IOKit", "GameController", "CoreMotion", "AVFoundation", "AuthenticationServices",
+        "CoreImage", "UniformTypeIdentifiers", "SafariServices", "WebKit", "QuartzCore",
+    ] {
+        println!("cargo:rustc-link-lib=framework={fw}");
+    }
     build.compile("calcite_engine");
 }
