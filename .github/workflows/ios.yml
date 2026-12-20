@@ -34,6 +34,15 @@ jobs:
           echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
           echo "VITE_BUILD_NUMBER=$N" > apps/app-frontend/.env.production.local
           echo "Build number: $N"
+      - name: Fetch and build Amethyst engine natives
+        run: |
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/AngelAuraMC/Amethyst-iOS.git engine-src
+          brew install cmake ldid || true
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p engine-src/Natives/build/mobileglues
+          (cd engine-src/Natives/build/mobileglues && cmake -DMACOS=1 -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_C_FLAGS="-arch arm64" "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/" && cmake --build . --config RelWithDebInfo -j4 --target mobileglues && cp libmobileglues.dylib ../ && cp "$GITHUB_WORKSPACE/engine-src/Natives/external/MobileGlues/src/main/cpp/libraries/ios/libspirv-cross-c-shared.0.dylib" ../)
+          (cd engine-src/Natives/build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=true -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT="$SDK" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_C_FLAGS="-arch arm64" -DCONFIG_BRANCH=calcite -DCONFIG_COMMIT=calcite -DCONFIG_RELEASE=1 .. && cmake --build . --config Release -j4 --target awt_headless awt_xawt tinygl4angle AFNetworking AmethystAccountJNI)
+          echo "CALCITE_ENGINE_DIR=$GITHUB_WORKSPACE/engine-src/Natives" >> "$GITHUB_ENV"
       - name: Make xcodebuild skip signing
         run: |
           mkdir -p "$HOME/bin"
@@ -52,7 +61,7 @@ jobs:
         run: |
           set -o pipefail
           export CARGO_TERM_COLOR=never
-          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
+          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging --config '{"bundle":{"iOS":{"frameworks":["GameController","CoreMotion","AVFoundation","AuthenticationServices","CoreImage","UniformTypeIdentifiers","SafariServices","IOKit"]}}}' 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
         working-directory: apps/app
         env:
           MODRINTH_URL: https://modrinth.com/
@@ -105,7 +114,8 @@ jobs:
           rm -rf "$APPDIR"/java_runtimes/java-*-openjdk/{bin,include,man,legal,lib/{ct.sym,src.zip,tools.jar}} || true
           du -sh "$APPDIR/java_runtimes" || true
           zip -qry CalciteLauncher-unsigned.ipa Payload
-          # TrollStore / jailbreak variant: fake-signed with no-sandbox entitlements, JIT enables itself
+          BIN=$(ls Payload/*.app/CalciteLauncher | head -1)
+          echo "engine symbols in binary:"; nm "$BIN" 2>/dev/null | grep -cE "calcite_engine_probe|SurfaceViewController" || true
           brew install ldid > /dev/null 2>&1 || true
           mkdir ts && cp -R Payload ts/Payload
           TSAPP=$(ls -d ts/Payload/*.app | head -1)
@@ -113,10 +123,9 @@ jobs:
           touch "$TSAPP/trollstore_jit"
           ldid -Sentitlements.trollstore.xml "$TSAPP/$EXE"
           (cd ts && zip -qry ../CalciteLauncher-TrollStore.ipa Payload)
-          ls -lh CalciteLauncher-TrollStore.ipa
           ls -lh CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
-        with: { name: CalciteLauncher-ipa, path: "CalciteLauncher-*.ipa" }
+        with: { name: CalciteLauncher-ipa, path: CalciteLauncher-unsigned.ipa }
       - name: Publish to Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,4 +133,4 @@ jobs:
           TAG="build-$BUILD_NUMBER"
           gh release create "$TAG" CalciteLauncher-unsigned.ipa CalciteLauncher-TrollStore.ipa \
             --title "CalciteLauncher 1.0.0 (build $BUILD_NUMBER)" \
-            --notes "Commit ${GITHUB_SHA::7}. CalciteLauncher-unsigned.ipa: sideload with SideStore or LiveContainer (enable JIT with StikDebug). CalciteLauncher-TrollStore.ipa: for TrollStore, TrollStore Lite, or Filza + AppSync on jailbroken devices; JIT enables itself."
+            --notes "Commit ${GITHUB_SHA::7}. CalciteLauncher-unsigned.ipa: for SideStore or LiveContainer (enable JIT with StikDebug). CalciteLauncher-TrollStore.ipa: for TrollStore, TrollStore Lite, or Filza + AppSync on jailbroken devices; JIT enables itself."
