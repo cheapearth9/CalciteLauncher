@@ -1014,12 +1014,6 @@ pub async fn launch_minecraft(
     mut quick_play_type: QuickPlayType,
     state: &Arc<State>,
 ) -> crate::Result<ProcessMetadata> {
-    #[cfg(target_os = "ios")]
-    {
-        bail!(ErrorKind::LauncherError(
-            "The game engine is not included in this build yet, so Minecraft can't start. Instances, mods and accounts work; launching is coming in a later build.".to_string()
-        ));
-    }
     let instance = &context.instance;
     let content_set = &context.applied_content_set;
 
@@ -1111,6 +1105,23 @@ pub async fn launch_minecraft(
     let _ = download_log_config(state, &version_info, None, false, None)
         .await
         .context("downloading log config")?;
+
+    #[cfg(target_os = "ios")]
+    {
+        return launch_ios_engine(
+            context,
+            &version_info,
+            &version_jar,
+            "release",
+            instance_path.clone(),
+            credentials,
+            java_args,
+            memory,
+            resolution,
+            state,
+        )
+        .await;
+    }
 
     let java_version = get_java_version_from_launch_context(
         context,
@@ -1472,4 +1483,99 @@ pub async fn launch_minecraft(
             },
         )
         .await
+}
+
+
+#[cfg(target_os = "ios")]
+unsafe extern "C" {
+    fn calcite_engine_launch(request: *const std::ffi::c_char) -> i32;
+    fn calcite_engine_status() -> *const std::ffi::c_char;
+}
+
+/// iOS: hand the launch to the embedded Amethyst engine (see apps/app/engine/glue.m).
+#[cfg(target_os = "ios")]
+#[allow(clippy::too_many_arguments)]
+async fn launch_ios_engine(
+    context: &InstanceLaunchContext,
+    version_info: &VersionInfo,
+    version_jar: &str,
+    version_type: &str,
+    instance_path: PathBuf,
+    credentials: &Credentials,
+    java_args: &[String],
+    memory: &MemorySettings,
+    _resolution: &WindowSize,
+    state: &Arc<State>,
+) -> crate::Result<ProcessMetadata> {
+    use std::ffi::{CStr, CString};
+
+    let instance = &context.instance;
+    let amethyst_home = state.directories.launcher_files_dir().join("amethyst");
+    io::create_dir_all(&amethyst_home).await?;
+
+    // Standalone Mojang-style version json for the engine, named after the
+    // (possibly loader-suffixed) version id.
+    let mut json = serde_json::to_value(version_info)
+        .map_err(|e| ErrorKind::LauncherError(format!("version json: {e}")))?;
+    if let Some(obj) = json.as_object_mut() {
+        obj.insert("id".into(), serde_json::Value::String(version_jar.into()));
+        obj.remove("inheritsFrom");
+    }
+    let version_dir = amethyst_home
+        .join("instances/default/versions")
+        .join(version_jar);
+    io::create_dir_all(&version_dir).await?;
+    io::write(
+        version_dir.join(format!("{version_jar}.json")),
+        serde_json::to_vec(&json).unwrap_or_default(),
+    )
+    .await?;
+
+    let java_major = get_recommended_java_major_version(version_info);
+    let mut java_all: Vec<String> = java_args.to_vec();
+    java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
+    let profile = &credentials.offline_profile;
+    let request = serde_json::json!({
+        "ameHome": amethyst_home.to_string_lossy(),
+        "versionId": version_jar,
+        "versionType": version_type,
+        "username": profile.name,
+        "uuid": profile.id.to_string(),
+        "accessToken": credentials.access_token,
+        "gameDir": instance_path.to_string_lossy(),
+        "javaMajor": java_major,
+        "javaArgs": java_all.join(" "),
+        "memoryMB": memory.maximum,
+    });
+    let request = CString::new(request.to_string())
+        .map_err(|e| ErrorKind::LauncherError(e.to_string()))?;
+    if unsafe { calcite_engine_launch(request.as_ptr()) } != 0 {
+        bail!(ErrorKind::LauncherError(
+            "The game engine is already busy starting a game".to_string()
+        ));
+    }
+
+    // Wait for the engine to take over the screen (or fail).
+    loop {
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        let status = unsafe {
+            let ptr = calcite_engine_status();
+            let s = CStr::from_ptr(ptr).to_string_lossy().into_owned();
+            s
+        };
+        if let Some(err) = status.strip_prefix("error: ") {
+            bail!(ErrorKind::LauncherError(err.to_string()));
+        }
+        if status == "running" {
+            break;
+        }
+    }
+
+    Ok(ProcessMetadata {
+        uuid: uuid::Uuid::new_v4(),
+        instance_id: instance.id.clone(),
+        instance_path: instance.path.clone(),
+        instance_name: instance.name.clone(),
+        start_time: Utc::now(),
+    })
 }
