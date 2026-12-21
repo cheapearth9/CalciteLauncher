@@ -121,6 +121,13 @@ jobs:
           cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
           cp "$GITHUB_WORKSPACE"/amethyst-bundle/*.js "$APPDIR/" 2>/dev/null || true
+          for d in "$GITHUB_WORKSPACE"/engine-src/Natives/resources/*.lproj; do
+            n=$(basename "$d")
+            if [ -f "$d/Localizable.strings" ]; then
+              mkdir -p "$APPDIR/$n" && cp "$d/Localizable.strings" "$APPDIR/$n/Localizable.strings"
+            fi
+          done
+          ls "$APPDIR" | grep -c lproj || true
           mkdir -p jre_dl && cd jre_dl
           for v in 8 17 21 25; do
             if curl -fsSL -o jre$v.zip "https://assets.angelauramc.dev/openjdk/ios-arm64/jre$v-ios-aarch64.zip"; then
