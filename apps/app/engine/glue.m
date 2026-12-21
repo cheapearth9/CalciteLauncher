@@ -216,6 +216,16 @@ static void writeProfile(NSDictionary *req) {
     [fm createDirectoryAtPath:req[@"gameDir"] withIntermediateDirectories:YES attributes:nil error:nil];
     [fm createSymbolicLinkAtPath:link withDestinationPath:req[@"gameDir"] error:nil];
 
+    // Share Calcite's libraries dir so loader-generated jars (Forge/NeoForge patched
+    // clients) are found where Amethyst expects them.
+    NSString *libs = req[@"librariesDir"];
+    if (libs.length) {
+        NSString *amLibs = [@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"libraries"];
+        [fm createDirectoryAtPath:libs withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm removeItemAtPath:amLibs error:nil];
+        [fm createSymbolicLinkAtPath:amLibs withDestinationPath:libs error:nil];
+    }
+
     NSMutableDictionary *p = [NSMutableDictionary new];
     p[@"name"] = @"calcite";
     p[@"lastVersionId"] = req[@"versionId"];

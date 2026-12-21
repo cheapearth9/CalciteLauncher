@@ -59,6 +59,9 @@ jobs:
           cp -R engine-src/Natives/resources/Frameworks/* $R/Frameworks/ 2>/dev/null || true
           cp engine-src/Natives/build/*.dylib $R/Frameworks/ 2>/dev/null || true
           cp engine-src/Natives/resources/*.js $R/ 2>/dev/null || true
+          mkdir -p agent-build && javac -source 8 -target 8 -d agent-build apps/app/engine/java/CalciteAgent.java
+          printf 'Premain-Class: CalciteAgent\n' > agent-build/manifest.txt
+          jar cfm "$R/libs/calcite_agent.jar" agent-build/manifest.txt -C agent-build CalciteAgent.class
           ls $R $R/libs $R/Frameworks | head -80
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }

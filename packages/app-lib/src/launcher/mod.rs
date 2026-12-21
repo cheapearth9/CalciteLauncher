@@ -669,6 +669,8 @@ async fn install_minecraft_inner(
 						.await?;
 				}
 
+				#[cfg(target_os = "ios")]
+				let mut ios_processor_spec = String::new();
 				// Forge processors (90-100)
 				for (index, processor) in processors.iter().enumerate() {
 					if let Some(sides) = &processor.sides
@@ -696,44 +698,63 @@ async fn install_minecraft_inner(
 						cp
 					};
 
-					let child = Command::new(&java_version.path)
-						.arg("-cp")
-						.arg(args::get_class_paths_jar(
+					let cp_string = args::get_class_paths_jar(
+						&libraries_dir,
+						&cp,
+						&java_version.architecture,
+					)?;
+					let main_class = args::get_processor_main_class(
+						args::get_lib_path(
 							&libraries_dir,
-							&cp,
-							&java_version.architecture,
-						)?)
-						.arg(
-							args::get_processor_main_class(args::get_lib_path(
-								&libraries_dir,
-								&processor.jar,
-								false,
-							)?)
-							.await?
-							.ok_or(ErrorKind::LauncherError(
-								format!(
-									"could not find processor main class for {}",
-									processor.jar
-								),
-							))?,
-						)
-						.args(args::get_processor_arguments(
-							&libraries_dir,
-							&processor.args,
-							data,
-						)?)
-						.output()
-						.await
-						.map_err(|e| IOError::with_path(e, &java_version.path))
-						.context(ErrorKind::LauncherError(
-							"error running processor".to_string(),
-						))?;
+							&processor.jar,
+							false,
+						)?,
+					)
+					.await?
+					.ok_or(ErrorKind::LauncherError(format!(
+						"could not find processor main class for {}",
+						processor.jar
+					)))?;
+					let proc_args = args::get_processor_arguments(
+						&libraries_dir,
+						&processor.args,
+						data,
+					)?;
 
-					if !child.status.success() {
-						bail!(ErrorKind::LauncherError(format!(
-							"processor error: {}",
-							String::from_utf8_lossy(&child.stderr)
-						)));
+					// iOS cannot spawn a Java process. Record the processor so the
+					// engine's JVM runs it (via a java agent) right before the game.
+					#[cfg(target_os = "ios")]
+					{
+						ios_processor_spec.push_str("PROC\n");
+						ios_processor_spec.push_str(&format!("cp={cp_string}\n"));
+						ios_processor_spec.push_str(&format!("main={main_class}\n"));
+						for a in &proc_args {
+							ios_processor_spec
+								.push_str(&format!("arg={}\n", a.replace('\n', " ")));
+						}
+						ios_processor_spec.push_str("END\n");
+					}
+
+					#[cfg(not(target_os = "ios"))]
+					{
+						let child = Command::new(&java_version.path)
+							.arg("-cp")
+							.arg(cp_string)
+							.arg(main_class)
+							.args(proc_args)
+							.output()
+							.await
+							.map_err(|e| IOError::with_path(e, &java_version.path))
+							.context(ErrorKind::LauncherError(
+								"error running processor".to_string(),
+							))?;
+
+						if !child.status.success() {
+							bail!(ErrorKind::LauncherError(format!(
+								"processor error: {}",
+								String::from_utf8_lossy(&child.stderr)
+							)));
+						}
 					}
 
 					if let Some(loading_bar) = &loading_bar {
@@ -758,6 +779,16 @@ async fn install_minecraft_inner(
 							)
 							.await?;
 					}
+				}
+				#[cfg(target_os = "ios")]
+				{
+					let dir = state.directories.version_dir(&version_jar);
+					let _ = std::fs::remove_file(dir.join("calcite_processors.done"));
+					std::fs::write(
+						dir.join("calcite_processors.spec"),
+						&ios_processor_spec,
+					)
+					.map_err(|e| IOError::with_path(e, &dir))?;
 				}
 			}
 		}
@@ -1535,6 +1566,21 @@ async fn launch_ios_engine(
     if let Some(obj) = json.as_object_mut() {
         obj.insert("id".into(), serde_json::Value::String(version_jar.into()));
         obj.remove("inheritsFrom");
+        // Libraries produced by loader processors (Forge/NeoForge patched client etc.)
+        // have no download url; tell the engine not to fetch them.
+        if let Some(libs) = obj.get_mut("libraries").and_then(|l| l.as_array_mut()) {
+            for lib in libs {
+                let url = lib
+                    .pointer("/downloads/artifact/url")
+                    .and_then(|u| u.as_str())
+                    .map(|u| u.to_string());
+                if matches!(url.as_deref(), Some("")) {
+                    if let Some(o) = lib.as_object_mut() {
+                        o.insert("skip".into(), serde_json::Value::Bool(true));
+                    }
+                }
+            }
+        }
     }
     let version_dir = amethyst_home
         .join("instances/default/versions")
@@ -1549,6 +1595,25 @@ async fn launch_ios_engine(
     let java_major = get_recommended_java_major_version(version_info);
     let mut java_all: Vec<String> = java_args.to_vec();
     java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
+    // Forge/NeoForge: run recorded install processors inside the game JVM first.
+    let version_dir = state.directories.version_dir(version_jar);
+    let spec_src = version_dir.join("calcite_processors.spec");
+    if spec_src.is_file() {
+        let spec_dst = amethyst_home.join("calcite_processors.spec");
+        let done = amethyst_home.join("calcite_processors.done");
+        let same = std::fs::read(&spec_src).ok() == std::fs::read(&spec_dst).ok();
+        if !(same && done.is_file()) {
+            let _ = std::fs::remove_file(&done);
+            std::fs::copy(&spec_src, &spec_dst)
+                .map_err(|e| IOError::with_path(e, &spec_dst))?;
+            if let Some(exe_dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+                java_all.push(format!(
+                    "-javaagent:{}",
+                    exe_dir.join("libs/calcite_agent.jar").to_string_lossy()
+                ));
+            }
+        }
+    }
     let profile = &credentials.offline_profile;
     let read_setting = |key: &str| -> String {
         let k = CString::new(key).unwrap_or_default();
@@ -1566,6 +1631,7 @@ async fn launch_ios_engine(
         "uuid": profile.id.to_string(),
         "accessToken": credentials.access_token,
         "gameDir": instance_path.to_string_lossy(),
+        "librariesDir": state.directories.libraries_dir().to_string_lossy(),
         "javaMajor": java_major,
         "javaArgs": java_all.join(" "),
         "memoryMB": memory.maximum,
