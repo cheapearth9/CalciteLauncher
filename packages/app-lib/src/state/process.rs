@@ -190,6 +190,8 @@ pub(crate) async fn instance_has_running_process(
 
 pub struct ProcessManager {
     processes: DashMap<Uuid, Process>,
+    /// Processes that run inside this app (iOS engine) and have no child handle.
+    virtual_processes: DashMap<Uuid, ProcessMetadata>,
 }
 
 impl Default for ProcessManager {
@@ -202,6 +204,7 @@ impl ProcessManager {
     pub fn new() -> Self {
         Self {
             processes: DashMap::new(),
+            virtual_processes: DashMap::new(),
         }
     }
 
@@ -519,7 +522,24 @@ impl ProcessManager {
     }
 
     pub fn get(&self, id: Uuid) -> Option<ProcessMetadata> {
-        self.processes.get(&id).map(|x| x.metadata.clone())
+        self.processes
+            .get(&id)
+            .map(|x| x.metadata.clone())
+            .or_else(|| self.virtual_processes.get(&id).map(|x| x.clone()))
+    }
+
+    pub fn insert_virtual(&self, metadata: ProcessMetadata) {
+        self.virtual_processes.insert(metadata.uuid, metadata);
+    }
+
+    pub fn remove_virtual(&self, id: Uuid) {
+        self.virtual_processes.remove(&id);
+    }
+
+    /// Feed a line of in-process game output to the live log.
+    pub fn virtual_log(&self, instance_id: &str, line: &str) {
+        push_log_line(instance_id, line.to_string());
+        Process::emit_legacy_log(instance_id, line);
     }
 
     pub fn get_rpc(&self, id: Uuid) -> Option<RpcServer> {
@@ -530,6 +550,7 @@ impl ProcessManager {
         self.processes
             .iter()
             .map(|x| x.value().metadata.clone())
+            .chain(self.virtual_processes.iter().map(|x| x.value().clone()))
             .collect()
     }
 
@@ -911,7 +932,7 @@ impl Process {
         }
     }
 
-    fn emit_legacy_log(instance_id: &str, message: &str) {
+    pub(crate) fn emit_legacy_log(instance_id: &str, message: &str) {
         push_log_line(instance_id, message.to_string());
 
         #[cfg(feature = "tauri")]

@@ -49,18 +49,30 @@ static UIWindowScene *sceneForScreen(UIScreen *screen) {
     return nil;
 }
 
+static void addScreenAttempt(UIScreen *screen, int attempt);
+
 static void addScreen(UIScreen *screen, BOOL retry) {
+    addScreenAttempt(screen, retry ? 0 : 99);
+}
+
+// Some hosts (e.g. LiveContainer + SideStore) create the external scene late or not
+// at all, so retry for a few seconds and finally fall back to a plain screen-bound window.
+static void addScreenAttempt(UIScreen *screen, int attempt) {
+    if (gAirWindow) return;
     UIWindowScene *scene = sceneForScreen(screen);
-    if (!scene) {
-        if (retry) {
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-                addScreen(screen, NO);
-            });
-        }
+    if (!scene && attempt < 10) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+            addScreenAttempt(screen, attempt + 1);
+        });
         return;
     }
     gAirScreen = screen;
-    gAirWindow = [[UIWindow alloc] initWithWindowScene:scene];
+    if (scene) {
+        gAirWindow = [[UIWindow alloc] initWithWindowScene:scene];
+    } else {
+        gAirWindow = [[UIWindow alloc] initWithFrame:screen.bounds];
+        gAirWindow.screen = screen;
+    }
     gAirWindow.frame = screen.bounds;
     gAirWindow.rootViewController = [UIViewController new];
     gAirWindow.rootViewController.view.backgroundColor = UIColor.blackColor;
@@ -92,6 +104,10 @@ void calcite_airplay_start(void) {
             [nc addObserverForName:UIScreenDidConnectNotification object:nil queue:NSOperationQueue.mainQueue
                         usingBlock:^(NSNotification *n) {
                 if ([n.object isKindOfClass:UIScreen.class]) addScreen(n.object, YES);
+            }];
+            [nc addObserverForName:UISceneWillConnectNotification object:nil queue:NSOperationQueue.mainQueue
+                        usingBlock:^(NSNotification *n) {
+                if (!gAirWindow) dispatch_async(dispatch_get_main_queue(), ^{ check(); });
             }];
             [nc addObserverForName:UIScreenDidDisconnectNotification object:nil queue:NSOperationQueue.mainQueue
                         usingBlock:^(NSNotification *n) { removeScreen(); }];
@@ -131,4 +147,12 @@ const char *calcite_setting_get(const char *key) {
 void calcite_setting_set(const char *key, const char *value) {
     NSString *k = [@"calcite." stringByAppendingString:@(key)];
     [NSUserDefaults.standardUserDefaults setObject:@(value) forKey:k];
+}
+
+// The game is gone (launcher restored): blank the external window until the next game.
+void calcite_airplay_game_ended(void) {
+    if (gAirWindow) {
+        gAirWindow.rootViewController = [UIViewController new];
+        gAirWindow.rootViewController.view.backgroundColor = UIColor.blackColor;
+    }
 }

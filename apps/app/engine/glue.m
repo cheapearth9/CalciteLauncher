@@ -14,6 +14,7 @@
 #import "MinecraftResourceDownloadTask.h"
 #import "MinecraftResourceUtils.h"
 #import "PLProfiles.h"
+#import "PLLogOutputView.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "SurfaceViewController.h"
 #import "ios_uikit_bridge.h"
@@ -100,6 +101,126 @@ static void fail(NSString *msg) {
     setStatus([@"error: " stringByAppendingString:msg]);
 }
 
+
+// ---- stdio -> latestlog.txt (port of main.m init_redirectStdio) ----
+extern BOOL canAppendToLog;
+static void redirectStdio(NSString *ameHome) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *curr = [ameHome stringByAppendingPathComponent:@"latestlog.txt"];
+    NSString *old = [ameHome stringByAppendingPathComponent:@"latestlog.old.txt"];
+    [fm removeItemAtPath:old error:nil];
+    [fm moveItemAtPath:curr toPath:old error:nil];
+    [fm createFileAtPath:curr contents:nil attributes:nil];
+    NSFileHandle *file = [NSFileHandle fileHandleForWritingAtPath:curr];
+    if (!file) return;
+    setvbuf(stdout, 0, _IOLBF, 0);
+    setvbuf(stderr, 0, _IONBF, 0);
+    static int pfd[2];
+    if (pipe(pfd) != 0) return;
+    dup2(pfd[1], fileno(stdout));
+    dup2(pfd[1], fileno(stderr));
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        ssize_t n;
+        char buf[2048];
+        while ((n = read(pfd[0], buf, sizeof(buf) - 1)) > 0) {
+            buf[n] = '\0';
+            // keep the session id out of logs
+            char *sess = strstr(buf, "(Session ID is ");
+            if (sess) { strcpy(sess, "(Session ID is <censored>)\n"); n = strlen(buf); }
+            if (canAppendToLog) [PLLogOutputView appendToLog:@(buf)];
+            [file writeData:[NSData dataWithBytes:buf length:n]];
+            [file synchronizeFile];
+        }
+        [file closeFile];
+    });
+}
+
+// ---- launcher overlay: keep the Calcite UI on top until the Mojang screen ----
+static UIViewController *gLauncherVC;
+static UIWindow *gWindow;
+static BOOL gLaunchedOnce;
+
+extern void calcite_airplay_game_ended(void);
+
+static void showLauncher(void) {
+    if (!gLauncherVC) return;
+    gLauncherVC.view.hidden = NO;
+}
+
+static void restoreLauncher(void) {
+    if (!gLauncherVC || !gWindow) return;
+    UIViewController *vc = gLauncherVC;
+    [vc willMoveToParentViewController:nil];
+    [vc.view removeFromSuperview];
+    [vc removeFromParentViewController];
+    vc.view.hidden = NO;
+    gWindow.rootViewController = vc;
+    [gWindow makeKeyAndVisible];
+    calcite_airplay_game_ended();
+}
+
+static void installExitHook(void) {
+    static BOOL done;
+    if (done) return;
+    done = YES;
+    Method m = class_getClassMethod(PLLogOutputView.class, @selector(handleExitCode:));
+    if (!m) return;
+    IMP imp = imp_implementationWithBlock(^BOOL(id cls, int code) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            setStatus([NSString stringWithFormat:@"exited: %d", code]);
+            restoreLauncher();
+        });
+        return YES; // JVM thread stays parked; relaunch needs an app restart
+    });
+    method_setImplementation(m, imp);
+}
+
+static void watchForGameWindow(void) {
+    NSString *path = [@(getenv("AME_HOME")) stringByAppendingPathComponent:@"latestlog.txt"];
+    NSArray *needles = @[@"Reloading ResourceManager", @"Backend library", @"LWJGL Version", @"OpenAL initialized"];
+    __block unsigned long long offset = 0;
+    dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
+    dispatch_source_set_timer(timer, DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC, 50 * NSEC_PER_MSEC);
+    dispatch_source_set_event_handler(timer, ^{
+        NSFileHandle *fh = [NSFileHandle fileHandleForReadingAtPath:path];
+        if (!fh) return;
+        [fh seekToFileOffset:offset];
+        NSData *data = [fh readDataToEndOfFile];
+        [fh closeFile];
+        if (!data.length) return;
+        offset += data.length;
+        NSString *text = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"";
+        for (NSString *n in needles) {
+            if ([text containsString:n]) {
+                dispatch_source_cancel(timer);
+                crumb(@"stage: game window up, hiding launcher");
+                [UIView animateWithDuration:0.25 animations:^{ gLauncherVC.view.alpha = 0; }
+                    completion:^(BOOL f) { gLauncherVC.view.hidden = YES; gLauncherVC.view.alpha = 1; }];
+                setStatus(@"playing");
+                return;
+            }
+        }
+    });
+    dispatch_resume(timer);
+}
+
+static void installSurface(UIWindow *window, NSDictionary *metadata) {
+    crumb(@"stage: launching surface VC");
+    gWindow = window;
+    gLauncherVC = window.rootViewController;
+    SurfaceViewController *svc = [[SurfaceViewController alloc] initWithMetadata:metadata];
+    window.rootViewController = svc;
+    [window makeKeyAndVisible];
+    if (gLauncherVC) {
+        [svc addChildViewController:gLauncherVC];
+        gLauncherVC.view.frame = svc.view.bounds;
+        gLauncherVC.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [svc.view addSubview:gLauncherVC.view];
+        [gLauncherVC didMoveToParentViewController:svc];
+    }
+    watchForGameWindow();
+}
+
 static void preInit(NSString *ameHome, NSString *bundlePath) {
     if (gPreInit) return;
     gPreInit = YES;
@@ -109,6 +230,7 @@ static void preInit(NSString *ameHome, NSString *bundlePath) {
     setenv("BUNDLE_PATH", bundlePath.UTF8String, 1);
     isJailbroken = [fm fileExistsAtPath:[bundlePath stringByAppendingPathComponent:@"trollstore_jit"]];
 
+    redirectStdio(ameHome);
     crumb(@"pre: loadPreferences");
     loadPreferences(NO);
     crumb(@"pre: hookFunctions");
@@ -116,6 +238,7 @@ static void preInit(NSString *ameHome, NSString *bundlePath) {
     crumb(@"pre: hookUIKit");
     init_hookUIKitConstructor();
     crumb(@"pre: hooks done");
+    installExitHook();
 
     // DNS for the JVM
     NSString *resolv = [ameHome stringByAppendingPathComponent:@"resolv.conf"];
@@ -181,7 +304,8 @@ static void startGame(MinecraftResourceDownloadTask *task) {
         UIWindow *window = UIWindow.mainWindow ?: UIApplication.sharedApplication.windows.firstObject;
         setStatus(@"running");
         crumb(@"stage: launching surface VC");
-        UIKit_launchMinecraftSurfaceVC(window, task.metadata);
+        gLaunchedOnce = YES;
+        installSurface(window, task.metadata);
         calcite_airplay_game_started();
     });
 }
@@ -252,6 +376,7 @@ static void writeProfile(NSDictionary *req) {
 // Returns 0 if the launch started, otherwise -1 (see calcite_engine_status()).
 int calcite_engine_launch(const char *requestJson) {
     if (gBusy) return -1;
+    if (gLaunchedOnce) { fail(@"Minecraft can only be started once per app session. Fully close and reopen CalciteLauncher to play again."); return -1; }
     NSData *d = [NSData dataWithBytes:requestJson length:strlen(requestJson)];
     NSDictionary *req = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
     if (![req isKindOfClass:NSDictionary.class]) { fail(@"Bad launch request"); return -1; }

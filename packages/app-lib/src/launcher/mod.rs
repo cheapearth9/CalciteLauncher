@@ -1655,16 +1655,68 @@ async fn launch_ios_engine(
         if let Some(err) = status.strip_prefix("error: ") {
             bail!(ErrorKind::LauncherError(err.to_string()));
         }
-        if status == "running" {
+        if status == "running" || status == "playing" {
             break;
         }
     }
 
-    Ok(ProcessMetadata {
+    let metadata = ProcessMetadata {
         uuid: uuid::Uuid::new_v4(),
         instance_id: instance.id.clone(),
         instance_path: instance.path.clone(),
         instance_name: instance.name.clone(),
         start_time: Utc::now(),
-    })
+    };
+
+    // Show the game as a running process and stream its log to the live log tab.
+    state.process_manager.insert_virtual(metadata.clone());
+    crate::event::emit::emit_process(
+        &metadata.instance_id,
+        metadata.uuid,
+        crate::event::ProcessPayloadType::Launched,
+        "Launched Minecraft",
+    )
+    .await?;
+    let log_path = amethyst_home.join("latestlog.txt");
+    let tail_state = state.clone();
+    let tail_meta = metadata.clone();
+    tokio::spawn(async move {
+        use tokio::io::{AsyncReadExt, AsyncSeekExt};
+        let mut offset: u64 = 0;
+        let mut pending = String::new();
+        loop {
+            tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+            if let Ok(mut f) = tokio::fs::File::open(&log_path).await {
+                if f.seek(std::io::SeekFrom::Start(offset)).await.is_ok() {
+                    let mut buf = Vec::new();
+                    if let Ok(n) = f.read_to_end(&mut buf).await {
+                        offset += n as u64;
+                        pending.push_str(&String::from_utf8_lossy(&buf));
+                        while let Some(i) = pending.find('\n') {
+                            let line: String = pending.drain(..=i).collect();
+                            tail_state
+                                .process_manager
+                                .virtual_log(&tail_meta.instance_id, line.trim_end());
+                        }
+                    }
+                }
+            }
+            let status = unsafe {
+                CStr::from_ptr(calcite_engine_status()).to_string_lossy().into_owned()
+            };
+            if status.starts_with("exited") {
+                tail_state.process_manager.remove_virtual(tail_meta.uuid);
+                let _ = crate::event::emit::emit_process(
+                    &tail_meta.instance_id,
+                    tail_meta.uuid,
+                    crate::event::ProcessPayloadType::Finished,
+                    "Exited process",
+                )
+                .await;
+                break;
+            }
+        }
+    });
+
+    Ok(metadata)
 }
