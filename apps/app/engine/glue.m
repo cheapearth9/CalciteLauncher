@@ -6,6 +6,7 @@
 // SurfaceViewController, which starts the JVM.
 #import <UIKit/UIKit.h>
 #import <sys/stat.h>
+#import <fcntl.h>
 #import <unistd.h>
 #import "JavaLauncher.h"
 #import "LauncherPreferences.h"
@@ -21,6 +22,8 @@
 #import "UIKit+hook.h"
 #import "AFNetworking.h"
 #import <objc/runtime.h>
+#import <signal.h>
+#import <execinfo.h>
 
 extern BOOL isJailbroken;
 extern void init_hookFunctions(void);
@@ -39,7 +42,44 @@ int calcite_engine_probe(void) {
     return 1;
 }
 
+
+// ---- crash breadcrumbs: read back by Rust on the next Play press ----
+static char gCrumbPath[1024];
+static void crumb(NSString *s) {
+    if (!gCrumbPath[0]) return;
+    FILE *f = fopen(gCrumbPath, "a");
+    if (!f) return;
+    fprintf(f, "%s\n", s.UTF8String);
+    fflush(f); fsync(fileno(f)); fclose(f);
+}
+static void crashSignal(int sig) {
+    int fd = open(gCrumbPath, O_WRONLY | O_APPEND | O_CREAT, 0644);
+    if (fd >= 0) {
+        char msg[64];
+        int n = snprintf(msg, sizeof msg, "CRASH signal %d\n", sig);
+        write(fd, msg, n);
+        void *frames[24];
+        int c = backtrace(frames, 24);
+        backtrace_symbols_fd(frames, c, fd);
+        close(fd);
+    }
+    signal(sig, SIG_DFL);
+    raise(sig);
+}
+static void crashException(NSException *e) {
+    crumb([NSString stringWithFormat:@"EXCEPTION %@: %@\n%@", e.name, e.reason, e.callStackSymbols]);
+}
+static void installCrumbs(NSString *ameHome) {
+    NSString *p = [ameHome stringByAppendingPathComponent:@"last_launch.txt"];
+    strlcpy(gCrumbPath, p.UTF8String, sizeof gCrumbPath);
+    [[NSFileManager defaultManager] removeItemAtPath:p error:nil];
+    NSSetUncaughtExceptionHandler(&crashException);
+    int sigs[] = {SIGSEGV, SIGBUS, SIGILL, SIGABRT, SIGTRAP, SIGFPE};
+    for (int i = 0; i < 6; i++) signal(sigs[i], crashSignal);
+}
+
 static void setStatus(NSString *s) {
+    crumb([@"status: " stringByAppendingString:s]);
     @synchronized ([NSObject class]) { gStatus = [s copy]; }
     NSLog(@"[Calcite] %@", s);
 }
@@ -63,9 +103,13 @@ static void preInit(NSString *ameHome, NSString *bundlePath) {
     setenv("BUNDLE_PATH", bundlePath.UTF8String, 1);
     isJailbroken = [fm fileExistsAtPath:[bundlePath stringByAppendingPathComponent:@"trollstore_jit"]];
 
+    crumb(@"pre: loadPreferences");
     loadPreferences(NO);
+    crumb(@"pre: hookFunctions");
     init_hookFunctions();
+    crumb(@"pre: hookUIKit");
     init_hookUIKitConstructor();
+    crumb(@"pre: hooks done");
 
     // DNS for the JVM
     NSString *resolv = [ameHome stringByAppendingPathComponent:@"resolv.conf"];
@@ -85,6 +129,7 @@ static void preInit(NSString *ameHome, NSString *bundlePath) {
     setenv("GAME_DIR", lasm.UTF8String, 1);
     [fm createDirectoryAtPath:[ameHome stringByAppendingPathComponent:@"accounts"] withIntermediateDirectories:YES attributes:nil error:nil];
     [fm createDirectoryAtPath:[ameHome stringByAppendingPathComponent:@"controlmap/gamepads"] withIntermediateDirectories:YES attributes:nil error:nil];
+    crumb(@"pre: controls");
     generateAndSaveDefaultControl();
     generateAndSaveDefaultControlForGamepad();
 
@@ -129,6 +174,7 @@ static void startGame(MinecraftResourceDownloadTask *task) {
         setStatus(@"busy: Starting game");
         UIWindow *window = UIWindow.mainWindow ?: UIApplication.sharedApplication.windows.firstObject;
         setStatus(@"running");
+        crumb(@"stage: launching surface VC");
         UIKit_launchMinecraftSurfaceVC(window, task.metadata);
     });
 }
@@ -194,10 +240,16 @@ int calcite_engine_launch(const char *requestJson) {
 
     dispatch_async(dispatch_get_main_queue(), ^{
         @try {
+            installCrumbs(req[@"ameHome"]);
+            crumb(@"stage: preInit");
             preInit(req[@"ameHome"], NSBundle.mainBundle.bundlePath);
+            crumb(@"stage: preInit done");
+            crumb(@"stage: account");
             NSString *err = writeAccount(req);
             if (err) { fail(err); return; }
+            crumb(@"stage: profile");
             writeProfile(req);
+            crumb(@"stage: profile done");
 
             // Version manifest (Amethyst resolves vanilla ids through it).
             remoteVersionList = @[

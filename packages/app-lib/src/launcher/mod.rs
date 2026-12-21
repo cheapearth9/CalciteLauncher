@@ -1513,6 +1513,20 @@ async fn launch_ios_engine(
     let amethyst_home = state.directories.launcher_files_dir().join("amethyst");
     io::create_dir_all(&amethyst_home).await?;
 
+    // If the last attempt never reached the game, report where it stopped (once).
+    let crumb_path = amethyst_home.join("last_launch.txt");
+    if let Ok(prev) = std::fs::read_to_string(&crumb_path) {
+        let _ = std::fs::remove_file(&crumb_path);
+        if !prev.contains("stage: launching surface VC") || prev.contains("CRASH") {
+            let tail: Vec<&str> = prev.lines().rev().take(28).collect();
+            let tail: Vec<&str> = tail.into_iter().rev().collect();
+            bail!(ErrorKind::LauncherError(format!(
+                "The previous launch attempt stopped early. Please send this to the developer:\n{}",
+                tail.join("\n")
+            )));
+        }
+    }
+
     // Standalone Mojang-style version json for the engine, named after the
     // (possibly loader-suffixed) version id.
     let mut json = serde_json::to_value(version_info)
