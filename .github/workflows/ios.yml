@@ -60,6 +60,8 @@ jobs:
           cp engine-src/Natives/build/*.dylib $R/Frameworks/ 2>/dev/null || true
           cp engine-src/Natives/resources/*.js $R/ 2>/dev/null || true
           ls $R $R/libs $R/Frameworks | head -80
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
       - name: Make xcodebuild skip signing
         run: |
           mkdir -p "$HOME/bin"
