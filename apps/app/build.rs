@@ -573,18 +573,50 @@ fn build_engine() {
     ] {
         files.push(root.join(f));
     }
-    for f in &files {
-        build.file(f);
-    }
     for sub in ["external/AFNetworking/AFNetworking", "external/AFNetworking/UIKit+AFNetworking"] {
         if let Ok(rd) = std::fs::read_dir(root.join(sub)) {
             for e in rd.flatten() {
                 if e.path().extension().is_some_and(|x| x == "m") {
-                    build.file(e.path());
+                    files.push(e.path());
                 }
             }
         }
     }
+    // Category-only object files get dropped by the linker (no -ObjC in the Xcode
+    // project, and -ObjC causes duplicate Tauri symbols). Give every file that
+    // implements a category a symbol and reference it from generated code.
+    let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default());
+    let mut force_decls = String::new();
+    let mut force_calls = String::new();
+    for (i, f) in files.iter().enumerate() {
+        let is_m = f.extension().is_some_and(|x| x == "m");
+        let src = if is_m { std::fs::read_to_string(f).unwrap_or_default() } else { String::new() };
+        let has_category = src.lines().any(|l| {
+            let t = l.trim();
+            t.starts_with("@implementation") && t.contains('(') && t.contains(')')
+        });
+        if has_category {
+            let copy = out_dir.join(format!("force_{i}.m"));
+            let mut body = src.clone();
+            body.push_str(&format!("\nvoid calcite_force_{i}(void) {{}}\n"));
+            std::fs::write(&copy, body).unwrap();
+            if let Some(parent) = f.parent() {
+                build.include(parent);
+            }
+            build.file(&copy);
+            force_decls.push_str(&format!("extern void calcite_force_{i}(void);\n"));
+            force_calls.push_str(&format!("    calcite_force_{i}();\n"));
+        } else {
+            build.file(f);
+        }
+    }
+    let force_file = out_dir.join("force_refs.m");
+    std::fs::write(
+        &force_file,
+        format!("{force_decls}\nvoid calcite_force_all(void) {{\n{force_calls}}}\n"),
+    )
+    .unwrap();
+    build.file(&force_file);
     build.file("engine/glue.m");
     build.file("engine/stubs.m");
     for fw in [

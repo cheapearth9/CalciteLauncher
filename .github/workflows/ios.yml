@@ -23,21 +23,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/app exec tauri ios init --ci || pnpm dlx @tauri-apps/cli@2 ios init --ci
         working-directory: .
-      - name: Link with -ObjC so Amethyst category methods are kept
-        run: |
-          python3 - <<'PY'
-          import glob, re
-          p = glob.glob('apps/app/gen/apple/*.xcodeproj/project.pbxproj')[0]
-          s = open(p).read()
-          print('OTHER_LDFLAGS before:', re.findall(r'OTHER_LDFLAGS[^;]*;', s)[:4])
-          if 'OTHER_LDFLAGS' in s:
-              s = re.sub(r'OTHER_LDFLAGS = \(', 'OTHER_LDFLAGS = (\n\t\t\t\t\t"-ObjC",', s)
-              s = re.sub(r'OTHER_LDFLAGS = ("?)(?!\()', r'OTHER_LDFLAGS = \1-ObjC ', s)
-          else:
-              s = re.sub(r'(PRODUCT_NAME = [^;]*;)', r'\1\n\t\t\t\tOTHER_LDFLAGS = "-ObjC";', s)
-          open(p, 'w').write(s)
-          print('OTHER_LDFLAGS after:', re.findall(r'OTHER_LDFLAGS[^;]*;', s)[:4])
-          PY
       - name: Use Modrinth's public API endpoints (compile-time config)
         run: cp packages/app-lib/.env.prod packages/app-lib/.env
       - name: Next build number (only successful builds create releases)

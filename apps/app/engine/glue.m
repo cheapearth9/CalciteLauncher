@@ -34,7 +34,9 @@ static BOOL gBusy = NO;
 static BOOL gPreInit = NO;
 
 // Called from Rust. Returns 1 if the engine is linked in.
+extern void calcite_force_all(void);
 int calcite_engine_probe(void) {
+    calcite_force_all();
     (void)&launchJVM;
     (void)&loadPreferences;
     (void)[SurfaceViewController class];
