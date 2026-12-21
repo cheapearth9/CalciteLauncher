@@ -8,7 +8,8 @@ import {
 	useVIntl,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { invoke } from '@tauri-apps/api/core'
+import { computed, onMounted, ref } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import HiddenInstancesSettings from '@/features/settings/display/hidden-instances-settings/index.vue'
@@ -26,6 +27,26 @@ const auth = injectAuth()
 const { handleError } = injectNotificationManager()
 const { updatePreferences } = injectUserPreferences()
 const queryClient = useQueryClient()
+
+// iOS only: AirPlay / external display
+const isIos = ref(false)
+const airplay = ref(true)
+onMounted(async () => {
+	try {
+		isIos.value = (await invoke('is_mobile')) as boolean
+		if (isIos.value) airplay.value = (await invoke('ios_airplay_get')) as boolean
+	} catch {
+		isIos.value = false
+	}
+})
+async function setAirplay(value: boolean) {
+	airplay.value = value
+	try {
+		await invoke('ios_airplay_set', { enabled: value })
+	} catch (e) {
+		console.error(e)
+	}
+}
 
 const messages = defineMessages({
 	syncAcrossDevicesTitle: {
@@ -242,6 +263,17 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 			{{ formatMessage(messages.startupAndNavigationTitle) }}
 		</h2>
 		<div class="mt-4 flex flex-col gap-6">
+			<div v-if="isIos" class="flex items-center justify-between gap-4">
+				<div>
+					<h3 class="m-0 text-lg font-semibold text-contrast">AirPlay / external display</h3>
+					<p class="m-0 mt-1">
+						Show the game on a connected AirPlay or cable display. Touch controls stay on this
+						device.
+					</p>
+				</div>
+				<Toggle id="ios-airplay" :model-value="airplay" @update:model-value="setAirplay($event)" />
+			</div>
+
 			<div class="flex items-center justify-between gap-4">
 				<div>
 					<h3 class="m-0 text-lg font-semibold text-contrast">

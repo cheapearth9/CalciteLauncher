@@ -618,6 +618,7 @@ fn build_engine() {
     .unwrap();
     build.file(&force_file);
     build.file("engine/glue.m");
+    build.file("engine/airplay.m");
     build.file("engine/stubs.m");
     for fw in [
         "IOKit", "GameController", "CoreMotion", "AVFoundation", "AuthenticationServices",

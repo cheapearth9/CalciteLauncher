@@ -87,6 +87,31 @@ fn is_mobile() -> bool {
     cfg!(mobile)
 }
 
+#[cfg(all(target_os = "ios", calcite_engine))]
+unsafe extern "C" {
+    fn calcite_airplay_get() -> bool;
+    fn calcite_airplay_set(enabled: bool);
+}
+
+#[tauri::command]
+fn ios_airplay_get() -> bool {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    unsafe {
+        return calcite_airplay_get();
+    }
+    #[allow(unreachable_code)]
+    true
+}
+
+#[tauri::command]
+fn ios_airplay_set(enabled: bool) {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    unsafe {
+        calcite_airplay_set(enabled);
+    }
+    let _ = enabled;
+}
+
 #[tauri::command]
 fn is_dev() -> bool {
     cfg!(debug_assertions)
@@ -392,6 +417,8 @@ pub fn run() {
             initialize_state,
             is_dev,
             is_mobile,
+            ios_airplay_get,
+            ios_airplay_set,
             are_updates_enabled,
             get_update_size,
             enqueue_update_for_installation,

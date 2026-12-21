@@ -35,8 +35,12 @@ static BOOL gPreInit = NO;
 
 // Called from Rust. Returns 1 if the engine is linked in.
 extern void calcite_force_all(void);
+extern void calcite_airplay_start(void);
+extern BOOL calcite_airplay_get(void);
+extern void calcite_airplay_game_started(void);
 int calcite_engine_probe(void) {
     calcite_force_all();
+    calcite_airplay_start();
     (void)&launchJVM;
     (void)&loadPreferences;
     (void)[SurfaceViewController class];
@@ -178,6 +182,7 @@ static void startGame(MinecraftResourceDownloadTask *task) {
         setStatus(@"running");
         crumb(@"stage: launching surface VC");
         UIKit_launchMinecraftSurfaceVC(window, task.metadata);
+        calcite_airplay_game_started();
     });
 }
 
@@ -228,6 +233,7 @@ static void writeProfile(NSDictionary *req) {
         setPrefObject(@"java.auto_ram", @NO);
         setPrefObject(@"java.allocated_memory", mem);
     }
+    setPrefObject(@"video.fullscreen_airplay", @(calcite_airplay_get()));
     if (req[@"resolutionScale"]) setPrefObject(@"video.resolution", req[@"resolutionScale"]);
 }
 
