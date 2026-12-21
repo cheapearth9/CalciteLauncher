@@ -49,7 +49,7 @@ jobs:
           java-version: '8'
       - name: Build Amethyst Java launcher and collect runtime resources
         run: |
-          make -C engine-src/JavaApp BOOTJDK="$JAVA_HOME" 2>&1 | tail -15
+          make -C engine-src/JavaApp BOOTJDK="$JAVA_HOME/bin" 2>&1 | tail -15; test -n "$(ls engine-src/JavaApp/build/*.jar)"
           R=amethyst-bundle
           mkdir -p $R/libs $R/libs_caciocavallo $R/libs_caciocavallo17 $R/Frameworks
           cp -R engine-src/JavaApp/libs/others/* $R/libs/
