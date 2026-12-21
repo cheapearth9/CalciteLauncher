@@ -31,14 +31,28 @@ const queryClient = useQueryClient()
 // iOS only: AirPlay / external display
 const isIos = ref(false)
 const airplay = ref(true)
+const renderer = ref('auto')
+const resolution = ref(100)
 onMounted(async () => {
 	try {
 		isIos.value = (await invoke('is_mobile')) as boolean
-		if (isIos.value) airplay.value = (await invoke('ios_airplay_get')) as boolean
+		if (isIos.value) {
+			airplay.value = (await invoke('ios_airplay_get')) as boolean
+			renderer.value = ((await invoke('ios_setting_get', { key: 'renderer' })) as string) || 'auto'
+			resolution.value =
+				parseInt((await invoke('ios_setting_get', { key: 'resolution' })) as string) || 100
+		}
 	} catch {
 		isIos.value = false
 	}
 })
+async function setIosSetting(key: string, value: string) {
+	try {
+		await invoke('ios_setting_set', { key, value })
+	} catch (e) {
+		console.error(e)
+	}
+}
 async function setAirplay(value: boolean) {
 	airplay.value = value
 	try {
@@ -263,6 +277,38 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 			{{ formatMessage(messages.startupAndNavigationTitle) }}
 		</h2>
 		<div class="mt-4 flex flex-col gap-6">
+			<div v-if="isIos" class="flex items-center justify-between gap-4">
+				<div>
+					<h3 class="m-0 text-lg font-semibold text-contrast">Renderer</h3>
+					<p class="m-0 mt-1">Graphics renderer used when Minecraft starts.</p>
+				</div>
+				<select
+					v-model="renderer"
+					class="rounded-xl bg-button-bg px-3 py-2 text-contrast"
+					@change="setIosSetting('renderer', renderer)"
+				>
+					<option value="auto">Automatic</option>
+					<option value="libmobileglues.dylib">MobileGlues</option>
+					<option value="libtinygl4angle.dylib">ANGLE (Metal)</option>
+					<option value="libgl4es_114.dylib">GL4ES</option>
+				</select>
+			</div>
+
+			<div v-if="isIos" class="flex items-center justify-between gap-4">
+				<div>
+					<h3 class="m-0 text-lg font-semibold text-contrast">Resolution scale: {{ resolution }}%</h3>
+					<p class="m-0 mt-1">Lower this for better performance.</p>
+				</div>
+				<input
+					v-model.number="resolution"
+					type="range"
+					min="25"
+					max="100"
+					step="5"
+					@change="setIosSetting('resolution', String(resolution))"
+				/>
+			</div>
+
 			<div v-if="isIos" class="flex items-center justify-between gap-4">
 				<div>
 					<h3 class="m-0 text-lg font-semibold text-contrast">AirPlay / external display</h3>

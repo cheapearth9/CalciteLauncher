@@ -1489,6 +1489,7 @@ pub async fn launch_minecraft(
 #[cfg(target_os = "ios")]
 unsafe extern "C" {
     fn calcite_engine_launch(request: *const std::ffi::c_char) -> i32;
+    fn calcite_setting_get(key: *const std::ffi::c_char) -> *const std::ffi::c_char;
     fn calcite_engine_status() -> *const std::ffi::c_char;
 }
 
@@ -1549,7 +1550,15 @@ async fn launch_ios_engine(
     let mut java_all: Vec<String> = java_args.to_vec();
     java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
     let profile = &credentials.offline_profile;
+    let read_setting = |key: &str| -> String {
+        let k = CString::new(key).unwrap_or_default();
+        unsafe { CStr::from_ptr(calcite_setting_get(k.as_ptr())).to_string_lossy().into_owned() }
+    };
+    let renderer = read_setting("renderer");
+    let resolution: i64 = read_setting("resolution").parse().unwrap_or(100);
     let request = serde_json::json!({
+        "renderer": renderer,
+        "resolutionScale": resolution.clamp(25, 100),
         "ameHome": amethyst_home.to_string_lossy(),
         "versionId": version_jar,
         "versionType": version_type,

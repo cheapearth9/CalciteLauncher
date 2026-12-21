@@ -115,3 +115,20 @@ void calcite_airplay_game_started(void) {
         if (gAirWindow) applyToGame(YES);
     });
 }
+
+// ---- tiny string settings store (renderer, resolution) shared with Rust ----
+// Returned strings are static-lifetime copies owned by a small ring buffer.
+const char *calcite_setting_get(const char *key) {
+    static char bufs[4][128];
+    static int idx = 0;
+    NSString *k = [@"calcite." stringByAppendingString:@(key)];
+    NSString *v = [NSUserDefaults.standardUserDefaults stringForKey:k];
+    char *b = bufs[idx++ & 3];
+    strlcpy(b, v ? v.UTF8String : "", 128);
+    return b;
+}
+
+void calcite_setting_set(const char *key, const char *value) {
+    NSString *k = [@"calcite." stringByAppendingString:@(key)];
+    [NSUserDefaults.standardUserDefaults setObject:@(value) forKey:k];
+}

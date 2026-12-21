@@ -221,7 +221,9 @@ static void writeProfile(NSDictionary *req) {
     p[@"lastVersionId"] = req[@"versionId"];
     p[@"gameDir"] = @"./calcite_instance";
     p[@"javaVersion"] = [NSString stringWithFormat:@"%d", [req[@"javaMajor"] intValue]];
-    if ([req[@"renderer"] length]) p[@"renderer"] = req[@"renderer"];
+    NSString *rend = req[@"renderer"];
+    if (rend.length && ![rend isEqualToString:@"auto"]) { p[@"renderer"] = rend; setPrefObject(@"video.renderer", rend); }
+    else setPrefObject(@"video.renderer", @"auto");
     if ([req[@"javaArgs"] length]) p[@"javaArgs"] = req[@"javaArgs"];
     NSDictionary *root = @{@"profiles": @{@"calcite": p}, @"selectedProfile": @"calcite"};
     NSString *path = [@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"launcher_profiles.json"];

@@ -89,8 +89,36 @@ fn is_mobile() -> bool {
 
 #[cfg(all(target_os = "ios", calcite_engine))]
 unsafe extern "C" {
+    fn calcite_setting_get(key: *const std::ffi::c_char) -> *const std::ffi::c_char;
+    fn calcite_setting_set(key: *const std::ffi::c_char, value: *const std::ffi::c_char);
     fn calcite_airplay_get() -> bool;
     fn calcite_airplay_set(enabled: bool);
+}
+
+/// Small iOS-only string settings (renderer, resolution). Empty string = default.
+#[tauri::command]
+fn ios_setting_get(key: String) -> String {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    unsafe {
+        if let Ok(k) = std::ffi::CString::new(key.clone()) {
+            return std::ffi::CStr::from_ptr(calcite_setting_get(k.as_ptr()))
+                .to_string_lossy()
+                .into_owned();
+        }
+    }
+    let _ = key;
+    String::new()
+}
+
+#[tauri::command]
+fn ios_setting_set(key: String, value: String) {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    unsafe {
+        if let (Ok(k), Ok(v)) = (std::ffi::CString::new(key.clone()), std::ffi::CString::new(value.clone())) {
+            calcite_setting_set(k.as_ptr(), v.as_ptr());
+        }
+    }
+    let _ = (key, value);
 }
 
 #[tauri::command]
@@ -418,6 +446,8 @@ pub fn run() {
             is_dev,
             is_mobile,
             ios_airplay_get,
+            ios_setting_get,
+            ios_setting_set,
             ios_airplay_set,
             are_updates_enabled,
             get_update_size,
