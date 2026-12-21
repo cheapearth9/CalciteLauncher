@@ -45,7 +45,7 @@ jobs:
           echo "CALCITE_ENGINE_DIR=$GITHUB_WORKSPACE/engine-src/Natives" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '8'
       - name: Build Amethyst Java launcher and collect runtime resources
         run: |
