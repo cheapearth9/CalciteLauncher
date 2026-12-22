@@ -93,7 +93,9 @@ static void setStatus(NSString *s) {
 
 // Returns "idle", "busy: <text>", "error: <text>" or "running".
 const char *calcite_engine_status(void) {
-    @synchronized ([NSObject class]) { return strdup(gStatus.UTF8String); }
+    static char buf[1024];
+    @synchronized ([NSObject class]) { strlcpy(buf, gStatus.UTF8String, sizeof buf); }
+    return buf;
 }
 
 static void fail(NSString *msg) {
@@ -348,6 +350,14 @@ static void writeProfile(NSDictionary *req) {
         [fm createDirectoryAtPath:libs withIntermediateDirectories:YES attributes:nil error:nil];
         [fm removeItemAtPath:amLibs error:nil];
         [fm createSymbolicLinkAtPath:amLibs withDestinationPath:libs error:nil];
+    }
+
+    NSString *assets = req[@"assetsDir"];
+    if (assets.length) {
+        NSString *amAssets = [@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"assets"];
+        [fm createDirectoryAtPath:assets withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm removeItemAtPath:amAssets error:nil];
+        [fm createSymbolicLinkAtPath:amAssets withDestinationPath:assets error:nil];
     }
 
     NSMutableDictionary *p = [NSMutableDictionary new];

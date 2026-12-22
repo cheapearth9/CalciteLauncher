@@ -1592,6 +1592,17 @@ async fn launch_ios_engine(
     )
     .await?;
 
+    // Reuse the client jar Calcite already downloaded instead of fetching it again.
+    let calcite_jar = state
+        .directories
+        .version_dir(version_jar)
+        .join(format!("{version_jar}.jar"));
+    let engine_jar = version_dir.join(format!("{version_jar}.jar"));
+    if calcite_jar.is_file() {
+        let _ = std::fs::remove_file(&engine_jar);
+        let _ = std::os::unix::fs::symlink(&calcite_jar, &engine_jar);
+    }
+
     let java_major = get_recommended_java_major_version(version_info);
     let mut java_all: Vec<String> = java_args.to_vec();
     java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
@@ -1632,6 +1643,7 @@ async fn launch_ios_engine(
         "accessToken": credentials.access_token,
         "gameDir": instance_path.to_string_lossy(),
         "librariesDir": state.directories.libraries_dir().to_string_lossy(),
+        "assetsDir": state.directories.assets_dir().to_string_lossy(),
         "javaMajor": java_major,
         "javaArgs": java_all.join(" "),
         "memoryMB": memory.maximum,
@@ -1639,25 +1651,10 @@ async fn launch_ios_engine(
     let request = CString::new(request.to_string())
         .map_err(|e| ErrorKind::LauncherError(e.to_string()))?;
     if unsafe { calcite_engine_launch(request.as_ptr()) } != 0 {
+        let status = unsafe { CStr::from_ptr(calcite_engine_status()).to_string_lossy().into_owned() };
         bail!(ErrorKind::LauncherError(
-            "The game engine is already busy starting a game".to_string()
+            status.strip_prefix("error: ").unwrap_or("The game engine is busy").to_string()
         ));
-    }
-
-    // Wait for the engine to take over the screen (or fail).
-    loop {
-        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-        let status = unsafe {
-            let ptr = calcite_engine_status();
-            let s = CStr::from_ptr(ptr).to_string_lossy().into_owned();
-            s
-        };
-        if let Some(err) = status.strip_prefix("error: ") {
-            bail!(ErrorKind::LauncherError(err.to_string()));
-        }
-        if status == "running" || status == "playing" {
-            break;
-        }
     }
 
     let metadata = ProcessMetadata {
@@ -1684,6 +1681,7 @@ async fn launch_ios_engine(
         use tokio::io::{AsyncReadExt, AsyncSeekExt};
         let mut offset: u64 = 0;
         let mut pending = String::new();
+        let mut last_status = String::new();
         loop {
             tokio::time::sleep(std::time::Duration::from_millis(400)).await;
             if let Ok(mut f) = tokio::fs::File::open(&log_path).await {
@@ -1704,6 +1702,23 @@ async fn launch_ios_engine(
             let status = unsafe {
                 CStr::from_ptr(calcite_engine_status()).to_string_lossy().into_owned()
             };
+            if status != last_status {
+                last_status = status.clone();
+                tail_state
+                    .process_manager
+                    .virtual_log(&tail_meta.instance_id, &format!("[CalciteLauncher] {status}"));
+            }
+            if status.starts_with("error: ") {
+                tail_state.process_manager.remove_virtual(tail_meta.uuid);
+                let _ = crate::event::emit::emit_process(
+                    &tail_meta.instance_id,
+                    tail_meta.uuid,
+                    crate::event::ProcessPayloadType::Finished,
+                    "Launch failed",
+                )
+                .await;
+                break;
+            }
             if status.starts_with("exited") {
                 tail_state.process_manager.remove_virtual(tail_meta.uuid);
                 let _ = crate::event::emit::emit_process(
