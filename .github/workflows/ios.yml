@@ -23,6 +23,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/app exec tauri ios init --ci || pnpm dlx @tauri-apps/cli@2 ios init --ci
         working-directory: .
+      - name: Export main for libjli (dlsym main) - add -export_dynamic
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          p = glob.glob('apps/app/gen/apple/*.xcodeproj/project.pbxproj')[0]
+          s = open(p).read()
+          flag = '"-Wl,-export_dynamic"'
+          if 'OTHER_LDFLAGS' in s:
+              s = re.sub(r'OTHER_LDFLAGS = \(', 'OTHER_LDFLAGS = (\n\t\t\t\t\t' + flag + ',', s)
+              s = re.sub(r'OTHER_LDFLAGS = ("?)(?!\()', r'OTHER_LDFLAGS = \1-Wl,-export_dynamic ', s)
+          else:
+              s = re.sub(r'(PRODUCT_NAME = [^;]*;)', r'\1\n\t\t\t\tOTHER_LDFLAGS = "-Wl,-export_dynamic";', s)
+          open(p, 'w').write(s)
+          print(re.findall(r'OTHER_LDFLAGS[^;]*;', s)[:4])
+          PY
       - name: Use Modrinth's public API endpoints (compile-time config)
         run: cp packages/app-lib/.env.prod packages/app-lib/.env
       - name: Next build number (only successful builds create releases)

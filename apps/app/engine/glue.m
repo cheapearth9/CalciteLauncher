@@ -141,6 +141,7 @@ static void redirectStdio(NSString *ameHome) {
 static UIViewController *gLauncherVC;
 static UIWindow *gWindow;
 static BOOL gLaunchedOnce;
+static BOOL gPlaying;
 
 extern void calcite_airplay_game_ended(void);
 
@@ -170,6 +171,8 @@ static void installExitHook(void) {
     IMP imp = imp_implementationWithBlock(^BOOL(id cls, int code) {
         dispatch_async(dispatch_get_main_queue(), ^{
             setStatus([NSString stringWithFormat:@"exited: %d", code]);
+            gBusy = NO;
+            if (!gPlaying) gLaunchedOnce = NO; // failed before the game started: allow another try
             restoreLauncher();
         });
         return YES; // JVM thread stays parked; relaunch needs an app restart
@@ -198,6 +201,7 @@ static void watchForGameWindow(void) {
                 crumb(@"stage: game window up, hiding launcher");
                 [UIView animateWithDuration:0.25 animations:^{ gLauncherVC.view.alpha = 0; }
                     completion:^(BOOL f) { gLauncherVC.view.hidden = YES; gLauncherVC.view.alpha = 1; }];
+                gPlaying = YES;
                 setStatus(@"playing");
                 return;
             }
@@ -318,7 +322,10 @@ static NSString *writeAccount(NSDictionary *req) {
     NSMutableDictionary *acc = [NSMutableDictionary new];
     acc[@"username"] = name;
     acc[@"profileId"] = req[@"uuid"] ?: @"00000000-0000-0000-0000-000000000000";
-    acc[@"accessToken"] = req[@"accessToken"] ?: @"0";
+    // Amethyst censors the token in logs by string replacement, so a token like "0" mangles every 0.
+    NSString *tok = req[@"accessToken"];
+    if (tok.length < 8) tok = @"CalciteOfflineToken";
+    acc[@"accessToken"] = tok;
     acc[@"clientToken"] = @"0";
     // expiresAt == 0 makes Amethyst treat this as a plain token account, so it
     // never tries to refresh through its own Microsoft flow (Calcite does that).
