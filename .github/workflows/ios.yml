@@ -159,6 +159,12 @@ jobs:
           done
           cd ..
           rm -rf "$APPDIR"/java_runtimes/java-*-openjdk/{bin,include,man,legal,lib/{ct.sym,src.zip,tools.jar}} || true
+          # Amethyst copies its fake libawt_xawt into the JRE at launch only for downloaded runtimes
+          for j in "$APPDIR"/java_runtimes/java-*-openjdk; do
+            [ -d "$j/lib" ] || continue
+            cp "$GITHUB_WORKSPACE"/engine-src/Natives/build/libawt_xawt.dylib "$j/lib/libawt_xawt.dylib" || true
+            [ -f "$j/lib/libawt_headless.dylib" ] || cp "$GITHUB_WORKSPACE"/engine-src/Natives/build/libawt_headless.dylib "$j/lib/" 2>/dev/null || true
+          done
           du -sh "$APPDIR/java_runtimes" || true
           zip -qry CalciteLauncher-unsigned.ipa Payload
           BIN=$(ls Payload/*.app/CalciteLauncher | head -1)
@@ -169,7 +175,7 @@ jobs:
           EXE=$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$TSAPP/Info.plist")
           touch "$TSAPP/trollstore_jit"
           ldid -Sentitlements.trollstore.xml "$TSAPP/$EXE"
-          (cd ts && zip -qry ../CalciteLauncher-TrollStore.ipa Payload)
+          (cd ts && zip -qry ../CalciteLauncher-Jailbreak.ipa Payload)
           ls -lh CalciteLauncher-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with: { name: CalciteLauncher-ipa, path: CalciteLauncher-unsigned.ipa }
@@ -178,6 +184,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-$BUILD_NUMBER"
-          gh release create "$TAG" CalciteLauncher-unsigned.ipa CalciteLauncher-TrollStore.ipa \
+          gh release create "$TAG" CalciteLauncher-unsigned.ipa CalciteLauncher-Jailbreak.ipa \
             --title "CalciteLauncher 1.0.0 (build $BUILD_NUMBER)" \
-            --notes "Commit ${GITHUB_SHA::7}. CalciteLauncher-unsigned.ipa: for SideStore or LiveContainer (enable JIT with StikDebug). CalciteLauncher-TrollStore.ipa: for TrollStore, TrollStore Lite, or Filza + AppSync on jailbroken devices; JIT enables itself."
+            --notes "Commit ${GITHUB_SHA::7}. CalciteLauncher-unsigned.ipa: for SideStore or LiveContainer (enable JIT with StikDebug). CalciteLauncher-Jailbreak.ipa: for TrollStore, TrollStore Lite, or Filza + AppSync on jailbroken devices; JIT enables itself."
