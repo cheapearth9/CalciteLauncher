@@ -1566,6 +1566,23 @@ async fn launch_ios_engine(
     if let Some(obj) = json.as_object_mut() {
         obj.insert("id".into(), serde_json::Value::String(version_jar.into()));
         obj.remove("inheritsFrom");
+        // The engine only sets log4j.configurationFile when the version json
+        // has a Mojang-style logging block; without it Minecraft prints nothing.
+        let has_log = obj
+            .get("logging")
+            .and_then(|l| l.pointer("/client/file/id"))
+            .and_then(|i| i.as_str())
+            .is_some();
+        if !has_log {
+            obj.insert(
+                "logging".into(),
+                serde_json::json!({"client": {
+                    "argument": "-Dlog4j.configurationFile=${path}",
+                    "file": {"id": "client-1.12.xml", "sha1": "", "size": 0, "url": ""},
+                    "type": "log4j2-xml"
+                }}),
+            );
+        }
         // Libraries produced by loader processors (Forge/NeoForge patched client etc.)
         // have no download url; tell the engine not to fetch them.
         if let Some(libs) = obj.get_mut("libraries").and_then(|l| l.as_array_mut()) {
