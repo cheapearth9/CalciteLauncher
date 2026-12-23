@@ -142,6 +142,8 @@ static UIViewController *gLauncherVC;
 static UIWindow *gWindow;
 static BOOL gLaunchedOnce;
 static BOOL gPlaying;
+static BOOL gRetried;
+static NSDictionary *gLastMetadata;
 
 extern void calcite_airplay_game_ended(void);
 
@@ -162,6 +164,7 @@ static void restoreLauncher(void) {
     calcite_airplay_game_ended();
 }
 
+static void installSurface(UIWindow *window, NSDictionary *metadata);
 static void installExitHook(void) {
     static BOOL done;
     if (done) return;
@@ -174,6 +177,17 @@ static void installExitHook(void) {
             gBusy = NO;
             if (!gPlaying) gLaunchedOnce = NO; // failed before the game started: allow another try
             restoreLauncher();
+            // The very first JLI start sometimes fails with "error locating main entrypoint";
+            // a second start works, so retry once automatically.
+            if (!gPlaying && !gRetried && gLastMetadata && gWindow) {
+                gRetried = YES;
+                setStatus(@"busy: Retrying start");
+                gBusy = YES;
+                gLaunchedOnce = YES;
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+                    installSurface(gWindow, gLastMetadata);
+                });
+            }
         });
         return YES; // JVM thread stays parked; relaunch needs an app restart
     });
@@ -211,6 +225,7 @@ static void watchForGameWindow(void) {
 }
 
 static void installSurface(UIWindow *window, NSDictionary *metadata) {
+    gLastMetadata = metadata;
     crumb(@"stage: launching surface VC");
     gWindow = window;
     gLauncherVC = window.rootViewController;
