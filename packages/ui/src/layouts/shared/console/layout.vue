@@ -285,7 +285,38 @@ const resolvedClearDisabledTooltip = computed(() =>
 	resolvedClearDisabled.value ? unwrapMaybeRef(ctx.clearDisabledTooltip) : undefined,
 )
 
-function handleTerminalReady(_terminal: Terminal) {
+function handleTerminalReady(terminal: Terminal) {
+	// xterm has no touch scrolling; translate vertical drags into line scrolls.
+	const el = terminal.element
+	if (el) {
+		let lastY = 0
+		let acc = 0
+		el.style.touchAction = 'none'
+		el.addEventListener(
+			'touchstart',
+			(e: TouchEvent) => {
+				lastY = e.touches[0].clientY
+				acc = 0
+			},
+			{ passive: true },
+		)
+		el.addEventListener(
+			'touchmove',
+			(e: TouchEvent) => {
+				const y = e.touches[0].clientY
+				acc += lastY - y
+				lastY = y
+				const lineH = 16
+				const lines = Math.trunc(acc / lineH)
+				if (lines !== 0) {
+					terminal.scrollLines(lines)
+					acc -= lines * lineH
+				}
+				e.preventDefault()
+			},
+			{ passive: false },
+		)
+	}
 	rewriteFiltered()
 }
 

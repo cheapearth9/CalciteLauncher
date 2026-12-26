@@ -1623,6 +1623,13 @@ async fn launch_ios_engine(
     let java_major = get_recommended_java_major_version(version_info);
     let mut java_all: Vec<String> = java_args.to_vec();
     java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
+    // Force the log4j config directly (the engine's own logging hook was not enough).
+    if let Some(exe_dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+        let xml = exe_dir.join("log4j-rce-patch-1.12.xml");
+        if xml.is_file() && !java_all.iter().any(|a| a.starts_with("-Dlog4j.configurationFile")) {
+            java_all.push(format!("-Dlog4j.configurationFile={}", xml.to_string_lossy()));
+        }
+    }
     // Forge/NeoForge: run recorded install processors inside the game JVM first.
     let version_dir = state.directories.version_dir(version_jar);
     let spec_src = version_dir.join("calcite_processors.spec");
