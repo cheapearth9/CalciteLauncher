@@ -224,7 +224,12 @@ static void watchForGameWindow(void) {
     dispatch_resume(timer);
 }
 
+// The engine finds its window through this global, which its own SceneDelegate
+// (not used here) would normally set. Without it engine alerts are invisible.
+extern __weak UIWindow *mainWindow;
+
 static void installSurface(UIWindow *window, NSDictionary *metadata) {
+    mainWindow = window;
     gLastMetadata = metadata;
     crumb(@"stage: launching surface VC");
     gWindow = window;

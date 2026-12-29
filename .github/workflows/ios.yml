@@ -38,6 +38,19 @@ jobs:
           open(p, 'w').write(s)
           print(re.findall(r'OTHER_LDFLAGS[^;]*;', s)[:4])
           PY
+      - name: Mark main as visible (Release builds hide it, so dlsym main fails)
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          files = glob.glob('apps/app/gen/apple/Sources/**/main.m*', recursive=True)
+          assert files, 'generated main.mm not found'
+          for p in files:
+              s = open(p).read()
+              s, n = re.subn(r'\bint\s+main\s*\(', '__attribute__((visibility("default"), used)) int main(', s)
+              assert n == 1, p
+              open(p, 'w').write(s)
+              print(s)
+          PY
       - name: Use Modrinth's public API endpoints (compile-time config)
         run: cp packages/app-lib/.env.prod packages/app-lib/.env
       - name: Next build number (only successful builds create releases)
@@ -135,6 +148,7 @@ jobs:
           cp -R "$APP" Payload/
           # Bundle Java runtimes 8/17/21/25 (iOS builds from the Amethyst project)
           APPDIR=$(ls -d Payload/*.app | head -1)
+          xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E '[[:space:]]_main$' || { echo "main is not exported"; exit 1; }
           mkdir -p "$APPDIR/java_runtimes"
           cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
