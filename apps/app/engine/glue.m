@@ -5,6 +5,7 @@
 // files, wait for JIT and then hand the window over to Amethyst's
 // SurfaceViewController, which starts the JVM.
 #import <UIKit/UIKit.h>
+#import <QuartzCore/CAMetalLayer.h>
 #import <sys/stat.h>
 #import <fcntl.h>
 #import <unistd.h>
@@ -193,6 +194,61 @@ static void installExitHook(void) {
     method_setImplementation(m, imp);
 }
 
+static void showGame(NSString *why) {
+    if (gPlaying) return;
+    gPlaying = YES;
+    crumb([@"stage: hiding launcher, " stringByAppendingString:why]);
+    gLauncherVC.view.hidden = YES;
+    setStatus(@"playing");
+}
+
+// Writes what is actually on screen to the live log, to debug a black screen.
+static void dumpViews(UIView *v, int depth) {
+    if (depth > 6 || v == gLauncherVC.view) {
+        if (v == gLauncherVC.view) NSLog(@"[Screen] %*s(launcher) hidden=%d", depth * 2, "", v.hidden);
+        return;
+    }
+    NSString *extra = @"";
+    if ([v.layer isKindOfClass:CAMetalLayer.class]) {
+        CGSize d = ((CAMetalLayer *)v.layer).drawableSize;
+        extra = [NSString stringWithFormat:@" metal drawable=%.0fx%.0f", d.width, d.height];
+    }
+    CGFloat white = -1, alpha = 0;
+    [v.backgroundColor getWhite:&white alpha:&alpha];
+    NSLog(@"[Screen] %*s%@ frame=%@ hidden=%d alpha=%.1f bg=%.1f/%.1f%@", depth * 2, "",
+          NSStringFromClass(v.class), NSStringFromCGRect(v.frame), v.hidden, v.alpha, white, alpha, extra);
+    for (UIView *c in v.subviews) dumpViews(c, depth + 1);
+}
+
+static void dumpScreen(void) {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        for (UIWindow *w in ((UIWindowScene *)scene).windows) {
+            NSLog(@"[Screen] window %@ level=%.0f hidden=%d game=%d", NSStringFromClass(w.class),
+                  w.windowLevel, w.hidden, w == gWindow);
+            dumpViews(w, 1);
+        }
+    }
+}
+
+// Called by the engine after every frame it presents (see build.rs).
+void calcite_frame_swapped(void) {
+    static unsigned long frames;
+    unsigned long n = ++frames;
+    if (n == 1) {
+        NSLog(@"[Screen] first frame presented");
+        dispatch_async(dispatch_get_main_queue(), ^{
+            showGame(@"first frame");
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                NSLog(@"[Screen] frames after 5s: %lu", frames);
+                dumpScreen();
+            });
+        });
+    } else if (n == 600) {
+        NSLog(@"[Screen] 600 frames presented");
+    }
+}
+
 static void watchForGameWindow(void) {
     NSString *path = [@(getenv("AME_HOME")) stringByAppendingPathComponent:@"latestlog.txt"];
     NSArray *needles = @[@"Reloading ResourceManager", @"Backend library", @"LWJGL Version", @"OpenAL initialized"];
@@ -211,11 +267,7 @@ static void watchForGameWindow(void) {
         for (NSString *n in needles) {
             if ([text containsString:n]) {
                 dispatch_source_cancel(timer);
-                crumb(@"stage: game window up, hiding launcher");
-                [UIView animateWithDuration:0.25 animations:^{ gLauncherVC.view.alpha = 0; }
-                    completion:^(BOOL f) { gLauncherVC.view.hidden = YES; gLauncherVC.view.alpha = 1; }];
-                gPlaying = YES;
-                setStatus(@"playing");
+                showGame(n);
                 return;
             }
         }

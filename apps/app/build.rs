@@ -592,6 +592,13 @@ fn build_engine() {
     for (i, f) in files.iter().enumerate() {
         let ext = f.extension().and_then(|x| x.to_str()).unwrap_or("m");
         let mut body = std::fs::read_to_string(f).unwrap();
+        // Tell the launcher when a frame reaches the screen.
+        if f.file_name().is_some_and(|n| n == "egl_bridge.m") {
+            let hook = "br_swap_buffers();\n    calcite_frame_swapped();";
+            assert!(body.contains("    br_swap_buffers();"), "swap hook point moved");
+            body = body.replacen("    br_swap_buffers();", &format!("    {hook}"), 1);
+            body = format!("extern void calcite_frame_swapped(void);\n{body}");
+        }
         body.push_str(&format!("\nvoid calcite_force_{i}(void) {{}}\n"));
         let copy = out_dir.join(format!("force_{i}.{ext}"));
         std::fs::write(&copy, body).unwrap();
