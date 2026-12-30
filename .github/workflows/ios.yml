@@ -48,6 +48,12 @@ jobs:
               s = open(p).read()
               s, n = re.subn(r'\bint\s+main\s*\(', '__attribute__((visibility("default"), used)) int main(', s)
               assert n == 1, p
+              # libjli re-enters main() to start the VM: forward that call to the engine.
+              decl = 'extern "C" int calcite_jli_reenter(int, char **, int *);\n'
+              hook = r'\1\n    int calcite_result = 0;\n    if (calcite_jli_reenter(argc, argv, &calcite_result)) return calcite_result;'
+              s, n = re.subn(r'(__attribute__\(\(visibility\("default"\), used\)\) int main\([^{]*\{)', hook, s)
+              assert n == 1, p
+              s = s.replace('__attribute__((visibility', decl + '__attribute__((visibility', 1)
               open(p, 'w').write(s)
               print(s)
           PY

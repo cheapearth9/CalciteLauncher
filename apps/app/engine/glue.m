@@ -142,7 +142,6 @@ static UIViewController *gLauncherVC;
 static UIWindow *gWindow;
 static BOOL gLaunchedOnce;
 static BOOL gPlaying;
-static BOOL gRetried;
 static NSDictionary *gLastMetadata;
 
 extern void calcite_airplay_game_ended(void);
@@ -164,6 +163,17 @@ static void restoreLauncher(void) {
     calcite_airplay_game_ended();
 }
 
+// Once libjli can find main() it calls it again on a new thread to start the VM.
+// That second call must go back into JLI, not start the launcher UI again.
+int calcite_jli_reenter(int argc, char **argv, int *result) {
+    if (!pJLI_Launch) return 0;
+    *result = pJLI_Launch(argc, (const char **)argv,
+                          0, NULL, 0, NULL,
+                          "1.8.0-internal", "1.8", "java", "openjdk",
+                          JNI_FALSE, JNI_TRUE, JNI_FALSE, JNI_TRUE);
+    return 1;
+}
+
 static void installSurface(UIWindow *window, NSDictionary *metadata);
 static void installExitHook(void) {
     static BOOL done;
@@ -177,17 +187,6 @@ static void installExitHook(void) {
             gBusy = NO;
             if (!gPlaying) gLaunchedOnce = NO; // failed before the game started: allow another try
             restoreLauncher();
-            // The very first JLI start sometimes fails with "error locating main entrypoint";
-            // a second start works, so retry once automatically.
-            if (!gPlaying && !gRetried && gLastMetadata && gWindow) {
-                gRetried = YES;
-                setStatus(@"busy: Retrying start");
-                gBusy = YES;
-                gLaunchedOnce = YES;
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-                    installSurface(gWindow, gLastMetadata);
-                });
-            }
         });
         return YES; // JVM thread stays parked; relaunch needs an app restart
     });
