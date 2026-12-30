@@ -998,6 +998,9 @@ pub async fn instance_open_synced_options_folder<R: Runtime>(
     app_handle: AppHandle<R>,
 ) -> Result<()> {
     let path = theseus::instance::get_synced_options_folder().await?;
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    crate::api::utils::ios_open_folder(&path);
+    #[cfg(not(all(target_os = "ios", calcite_engine)))]
     app_handle
         .opener()
         .open_path(path.to_string_lossy(), None::<&str>)

@@ -529,3 +529,35 @@ int calcite_engine_launch(const char *requestJson) {
     });
     return 0;
 }
+
+// "Open folder" on iOS: jump to the folder in Files (Filza on a jailbreak).
+void calcite_open_folder(const char *cpath) {
+    NSString *path = [@(cpath) stringByResolvingSymlinksInPath];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        BOOL dir = NO;
+        if (![NSFileManager.defaultManager fileExistsAtPath:path isDirectory:&dir]) return;
+        NSString *folder = dir ? path : path.stringByDeletingLastPathComponent;
+        // Sandbox containers live under /private/var; Files wants that form.
+        if ([folder hasPrefix:@"/var/"]) folder = [@"/private" stringByAppendingString:folder];
+        NSString *enc = [folder stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet];
+        BOOL jb = [NSFileManager.defaultManager fileExistsAtPath:
+                   [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"trollstore_jit"]];
+        NSURL *url = [NSURL URLWithString:[(jb ? @"filza://view" : @"shareddocuments://") stringByAppendingString:enc]];
+        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:^(BOOL ok) {
+            NSLog(@"[Calcite] open folder %@ -> %d", folder, ok);
+            if (ok) return;
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Could not open the folder"
+                message:folder preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:@"Copy path" style:UIAlertActionStyleDefault
+                handler:^(UIAlertAction *x) { UIPasteboard.generalPasteboard.string = folder; }]];
+            [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+            UIViewController *top = nil;
+            for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
+                if (![s isKindOfClass:UIWindowScene.class]) continue;
+                for (UIWindow *w in ((UIWindowScene *)s).windows) if (w.isKeyWindow) top = w.rootViewController;
+            }
+            while (top.presentedViewController) top = top.presentedViewController;
+            [top presentViewController:a animated:YES completion:nil];
+        }];
+    });
+}

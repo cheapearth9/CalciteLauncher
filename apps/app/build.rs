@@ -599,6 +599,8 @@ fn build_engine() {
             body = body.replacen("    br_swap_buffers();", &format!("    {hook}"), 1);
             body = format!("extern void calcite_frame_swapped(void);\n{body}");
         }
+        // Upstream typo: touch controls stayed hidden after unplugging a mouse.
+        body = body.replace("controll.hardware_hide", "control.hardware_hide");
         body.push_str(&format!("\nvoid calcite_force_{i}(void) {{}}\n"));
         let copy = out_dir.join(format!("force_{i}.{ext}"));
         std::fs::write(&copy, body).unwrap();

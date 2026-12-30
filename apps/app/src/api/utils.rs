@@ -118,11 +118,24 @@ pub async fn should_disable_mouseover() -> bool {
     }
 }
 
+#[cfg(all(target_os = "ios", calcite_engine))]
+pub(crate) fn ios_open_folder(path: &std::path::Path) {
+    unsafe extern "C" {
+        fn calcite_open_folder(path: *const std::ffi::c_char);
+    }
+    if let Ok(c) = std::ffi::CString::new(path.to_string_lossy().as_bytes()) {
+        unsafe { calcite_open_folder(c.as_ptr()) }
+    }
+}
+
 #[tauri::command]
 pub async fn highlight_in_folder<R: Runtime>(
     app: tauri::AppHandle<R>,
     path: PathBuf,
 ) {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    return ios_open_folder(&path);
+    #[allow(unreachable_code)]
     tauri::async_runtime::spawn_blocking(move || {
         if let Err(e) = app.opener().reveal_item_in_dir(path) {
             tracing::error!("Failed to highlight file in folder: {}", e);
@@ -134,6 +147,10 @@ pub async fn highlight_in_folder<R: Runtime>(
 
 #[tauri::command]
 pub async fn open_path<R: Runtime>(app: tauri::AppHandle<R>, path: PathBuf) {
+    #[cfg(all(target_os = "ios", calcite_engine))]
+    if path.is_dir() {
+        return ios_open_folder(&path);
+    }
     tauri::async_runtime::spawn_blocking(move || {
         if let Err(e) =
             app.opener().open_path(path.to_string_lossy(), None::<&str>)
