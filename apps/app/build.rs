@@ -582,33 +582,25 @@ fn build_engine() {
             }
         }
     }
-    // Category-only object files get dropped by the linker (no -ObjC in the Xcode
-    // project, and -ObjC causes duplicate Tauri symbols). Give every file that
-    // implements a category a symbol and reference it from generated code.
+    // The linker only pulls objects out of a static archive when something
+    // references them. Much of the engine is reached only at runtime (ObjC
+    // categories, and functions Java looks up with dlsym such as pojavInit), so
+    // give every file a symbol and reference it from generated code.
     let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default());
     let mut force_decls = String::new();
     let mut force_calls = String::new();
     for (i, f) in files.iter().enumerate() {
-        let is_m = f.extension().is_some_and(|x| x == "m");
-        let src = if is_m { std::fs::read_to_string(f).unwrap_or_default() } else { String::new() };
-        let has_category = src.lines().any(|l| {
-            let t = l.trim();
-            t.starts_with("@implementation") && t.contains('(') && t.contains(')')
-        });
-        if has_category {
-            let copy = out_dir.join(format!("force_{i}.m"));
-            let mut body = src.clone();
-            body.push_str(&format!("\nvoid calcite_force_{i}(void) {{}}\n"));
-            std::fs::write(&copy, body).unwrap();
-            if let Some(parent) = f.parent() {
-                build.include(parent);
-            }
-            build.file(&copy);
-            force_decls.push_str(&format!("extern void calcite_force_{i}(void);\n"));
-            force_calls.push_str(&format!("    calcite_force_{i}();\n"));
-        } else {
-            build.file(f);
+        let ext = f.extension().and_then(|x| x.to_str()).unwrap_or("m");
+        let mut body = std::fs::read_to_string(f).unwrap();
+        body.push_str(&format!("\nvoid calcite_force_{i}(void) {{}}\n"));
+        let copy = out_dir.join(format!("force_{i}.{ext}"));
+        std::fs::write(&copy, body).unwrap();
+        if let Some(parent) = f.parent() {
+            build.include(parent);
         }
+        build.file(&copy);
+        force_decls.push_str(&format!("extern void calcite_force_{i}(void);\n"));
+        force_calls.push_str(&format!("    calcite_force_{i}();\n"));
     }
     let force_file = out_dir.join("force_refs.m");
     std::fs::write(

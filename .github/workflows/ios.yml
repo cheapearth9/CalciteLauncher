@@ -83,6 +83,8 @@ jobs:
           java-version: '8'
       - name: Build Amethyst Java launcher and collect runtime resources
         run: |
+          # The Java side loads the app executable by name to bind its native methods.
+          grep -rl '"/AngelAuraAmethyst"' engine-src/JavaApp/src | xargs sed -i '' 's#"/AngelAuraAmethyst"#"/CalciteLauncher"#g'
           make -C engine-src/JavaApp BOOTJDK="$JAVA_HOME/bin" 2>&1 | tail -15; test -n "$(ls engine-src/JavaApp/build/*.jar)"
           R=amethyst-bundle
           mkdir -p $R/libs $R/libs_caciocavallo $R/libs_caciocavallo17 $R/Frameworks
@@ -155,6 +157,9 @@ jobs:
           # Bundle Java runtimes 8/17/21/25 (iOS builds from the Amethyst project)
           APPDIR=$(ls -d Payload/*.app | head -1)
           xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E '[[:space:]]_main$' || { echo "main is not exported"; exit 1; }
+          for sym in pojavInit pojavCreateContext pojavSwapBuffers pojavMakeCurrent JNI_OnLoad; do
+            xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E "[[:space:]]_$sym\$" || { echo "$sym is not exported"; exit 1; }
+          done
           mkdir -p "$APPDIR/java_runtimes"
           cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
