@@ -31,13 +31,26 @@ static SurfaceViewController *surfaceVC(void) {
     return nil;
 }
 
+// iOS mirrors the whole device to a display that has no window of its own, so
+// "off" must keep a black window there; hiding it would still show the game.
+static void blankExternal(void) {
+    if (!gAirWindow) return;
+    gAirWindow.rootViewController = [UIViewController new];
+    gAirWindow.rootViewController.view.backgroundColor = UIColor.blackColor;
+    gAirWindow.hidden = NO;
+}
+
 static void applyToGame(BOOL external) {
     SurfaceViewController *vc = surfaceVC();
-    if (!vc) return;
-    if (external && calcite_airplay_get() && gAirWindow) {
-        [vc switchToExternalDisplay];
-    } else if (!external) {
+    if (!vc || !gAirWindow) return;
+    UIView *surface = [vc valueForKey:@"surfaceView"];
+    BOOL isExternal = surface.window == gAirWindow;
+    // The engine's switch methods must not run twice in the same direction.
+    if (external && calcite_airplay_get()) {
+        if (!isExternal) [vc switchToExternalDisplay];
+    } else if (isExternal) {
         [vc switchToInternalDisplay];
+        blankExternal();
     }
 }
 
@@ -151,8 +164,5 @@ void calcite_setting_set(const char *key, const char *value) {
 
 // The game is gone (launcher restored): blank the external window until the next game.
 void calcite_airplay_game_ended(void) {
-    if (gAirWindow) {
-        gAirWindow.rootViewController = [UIViewController new];
-        gAirWindow.rootViewController.view.backgroundColor = UIColor.blackColor;
-    }
+    blankExternal();
 }
