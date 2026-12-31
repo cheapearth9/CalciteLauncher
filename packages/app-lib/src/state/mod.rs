@@ -325,6 +325,8 @@ impl State {
         let pool = db::connect(&app_identifier).await?;
 
         legacy_converter::migrate_legacy_data(&pool).await?;
+        #[cfg(target_os = "ios")]
+        self::dirs::rewrite_ios_paths(&pool, &app_identifier).await?;
 
         tracing::info!("Fetching app settings");
         let mut settings = Settings::get(&pool).await?;

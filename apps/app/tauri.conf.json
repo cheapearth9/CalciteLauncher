@@ -114,6 +114,8 @@
 		"security": {
 			"assetProtocol": {
 				"scope": [
+					"$DOCUMENT/CalciteLauncher/caches/icons/*",
+					"$DOCUMENT/CalciteLauncher/profiles/*/saves/*/icon.png",
 					"$APPDATA/caches/icons/*",
 					"$APPCONFIG/caches/icons/*",
 					"$CONFIG/caches/icons/*",

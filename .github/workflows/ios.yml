@@ -160,6 +160,10 @@ jobs:
           for sym in pojavInit pojavCreateContext pojavSwapBuffers pojavMakeCurrent JNI_OnLoad; do
             xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E "[[:space:]]_$sym\$" || { echo "$sym is not exported"; exit 1; }
           done
+          # Show Documents (game folders) in the Files app.
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            /usr/libexec/PlistBuddy -c "Add :$key bool true" "$APPDIR/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :$key true" "$APPDIR/Info.plist"
+          done
           mkdir -p "$APPDIR/java_runtimes"
           cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true

@@ -15,6 +15,7 @@ CalciteLauncher is a fork of the [Modrinth App](https://github.com/modrinth/code
 - AirPlay: on moves the game to the TV and keeps the controls on the device; off is plain screen mirroring (new, untested)
 - Touch controls from Amethyst, hidden while you use a mouse or controller
 - Microsoft and offline accounts
+- Game folders in `Documents/CalciteLauncher`, visible in the Files app
 
 ## Installing
 
