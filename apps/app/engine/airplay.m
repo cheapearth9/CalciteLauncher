@@ -31,13 +31,13 @@ static SurfaceViewController *surfaceVC(void) {
     return nil;
 }
 
-// iOS mirrors the whole device to a display that has no window of its own, so
-// "off" must keep a black window there; hiding it would still show the game.
-static void blankExternal(void) {
-    if (!gAirWindow) return;
-    gAirWindow.rootViewController = [UIViewController new];
-    gAirWindow.rootViewController.view.backgroundColor = UIColor.blackColor;
-    gAirWindow.hidden = NO;
+// iOS mirrors the device to any display that has no window of its own. So:
+// AirPlay on = our window holds the game; off = no window at all (mirroring).
+static void releaseExternal(void) {
+    gAirWindow.hidden = YES;
+    gAirWindow.windowScene = nil;
+    gAirWindow = nil;
+    externalWindow = nil;
 }
 
 static void applyToGame(BOOL external) {
@@ -50,7 +50,6 @@ static void applyToGame(BOOL external) {
         if (!isExternal) [vc switchToExternalDisplay];
     } else if (isExternal) {
         [vc switchToInternalDisplay];
-        blankExternal();
     }
 }
 
@@ -71,7 +70,8 @@ static void addScreen(UIScreen *screen, BOOL retry) {
 // Some hosts (e.g. LiveContainer + SideStore) create the external scene late or not
 // at all, so retry for a few seconds and finally fall back to a plain screen-bound window.
 static void addScreenAttempt(UIScreen *screen, int attempt) {
-    if (gAirWindow) return;
+    // Only take over the display for a running game with AirPlay turned on.
+    if (gAirWindow || !calcite_airplay_get() || !surfaceVC()) return;
     UIWindowScene *scene = sceneForScreen(screen);
     if (!scene && attempt < 10) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
@@ -96,10 +96,8 @@ static void addScreenAttempt(UIScreen *screen, int attempt) {
 
 static void removeScreen(void) {
     applyToGame(NO);
-    gAirWindow.hidden = YES;
-    gAirWindow = nil;
+    releaseExternal();
     gAirScreen = nil;
-    externalWindow = nil;
 }
 
 static void check(void) {
@@ -133,7 +131,7 @@ void calcite_airplay_set(BOOL enabled) {
     [NSUserDefaults.standardUserDefaults setBool:enabled forKey:kAirplayKey];
     dispatch_async(dispatch_get_main_queue(), ^{
         if (enabled) { check(); applyToGame(YES); }
-        else applyToGame(NO);
+        else { applyToGame(NO); releaseExternal(); }
     });
 }
 
@@ -162,7 +160,7 @@ void calcite_setting_set(const char *key, const char *value) {
     [NSUserDefaults.standardUserDefaults setObject:@(value) forKey:k];
 }
 
-// The game is gone (launcher restored): blank the external window until the next game.
+// The game is gone (launcher restored): go back to mirroring the launcher.
 void calcite_airplay_game_ended(void) {
-    blankExternal();
+    releaseExternal();
 }
