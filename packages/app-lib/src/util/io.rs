@@ -578,3 +578,19 @@ pub fn format_bytes(bytes: u64) -> String {
         format!("{value:.1} {unit}")
     }
 }
+
+/// The iOS file picker returns `file://` URLs rather than plain paths.
+pub fn local_file_path(path: &std::path::Path) -> std::path::PathBuf {
+    path.to_str()
+        .filter(|s| s.starts_with("file://"))
+        .and_then(|s| url::Url::parse(s).ok())
+        .and_then(|u| u.to_file_path().ok())
+        .unwrap_or_else(|| path.to_path_buf())
+}
+
+pub fn deserialize_local_file_path<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<std::path::PathBuf, D::Error> {
+    let path: std::path::PathBuf = serde::Deserialize::deserialize(deserializer)?;
+    Ok(local_file_path(&path))
+}

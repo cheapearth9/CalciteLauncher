@@ -229,6 +229,7 @@ pub async fn add_project_from_path(
 #[tracing::instrument]
 pub async fn is_file_on_modrinth(path: &Path) -> crate::Result<bool> {
     let state = State::get().await?;
+    let path = &crate::util::io::local_file_path(path);
     let (_, hash) = fetch::sha1_file_async(path).await?;
     let files = CachedEntry::get_file_many(
         &[&hash],

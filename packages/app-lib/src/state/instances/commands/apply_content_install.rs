@@ -545,6 +545,7 @@ pub(crate) async fn add_project_from_path(
     project_type: Option<ProjectType>,
     state: &State,
 ) -> crate::Result<String> {
+    let path = &crate::util::io::local_file_path(path);
     let file_name = path.file_name().and_then(|name| name.to_str()).ok_or(
         ErrorKind::InputError("invalid project filename".to_string()),
     )?;

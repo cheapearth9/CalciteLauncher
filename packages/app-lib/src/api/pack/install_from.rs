@@ -101,6 +101,7 @@ pub enum CreatePackLocation {
     },
     // Create a pack from a file (such as an .mrpack for installing from a file, or a folder name for importing)
     FromFile {
+        #[serde(deserialize_with = "crate::util::io::deserialize_local_file_path")]
         path: PathBuf,
     },
 }

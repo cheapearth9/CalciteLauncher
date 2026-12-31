@@ -282,7 +282,7 @@ pub(crate) async fn cache_icon_from_path(
     icon_path: &Path,
     state: &State,
 ) -> crate::Result<PathBuf> {
-    let icon_path = icon_path.to_path_buf();
+    let icon_path = crate::util::io::local_file_path(icon_path);
     let permit = INSTANCE_ICON_DECODES.acquire().await?;
     let bytes = tokio::task::spawn_blocking(move || {
         let _permit = permit;
