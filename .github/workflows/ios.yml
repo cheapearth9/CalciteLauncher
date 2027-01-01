@@ -203,15 +203,14 @@ jobs:
           done
           ls "$APPDIR" | grep -c lproj || true
           mkdir -p jre_dl && cd jre_dl
+          # Every runtime must be present: a release with one missing breaks instances.
           for v in 8 17 21 25; do
-            if curl -fsSL -o jre$v.zip "https://assets.angelauramc.dev/openjdk/ios-arm64/jre$v-ios-aarch64.zip"; then
-              mkdir -p "x$v" && unzip -q jre$v.zip -d "x$v"
-              mkdir -p "../$APPDIR/java_runtimes/java-$v-openjdk"
-              tar xf $(find "x$v" -name 'jre*.tar.xz' | head -1) -C "../$APPDIR/java_runtimes/java-$v-openjdk"
-              echo "bundled JRE $v"
-            else
-              echo "::warning::could not download JRE $v"
-            fi
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 -o jre$v.zip "https://assets.angelauramc.dev/openjdk/ios-arm64/jre$v-ios-aarch64.zip" || { echo "::error::could not download JRE $v"; exit 1; }
+            mkdir -p "x$v" && unzip -q jre$v.zip -d "x$v"
+            mkdir -p "../$APPDIR/java_runtimes/java-$v-openjdk"
+            tar xf $(find "x$v" -name 'jre*.tar.xz' | head -1) -C "../$APPDIR/java_runtimes/java-$v-openjdk"
+            test -n "$(find "../$APPDIR/java_runtimes/java-$v-openjdk" -name libjvm.dylib)" || { echo "::error::JRE $v has no libjvm"; exit 1; }
+            echo "bundled JRE $v"
           done
           cd ..
           rm -rf "$APPDIR"/java_runtimes/java-*-openjdk/{bin,include,man,legal,lib/{ct.sym,src.zip,tools.jar}} || true
