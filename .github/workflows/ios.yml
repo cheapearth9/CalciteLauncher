@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# One release at a time, so two pushes cannot claim the same version.
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
 jobs:
   ios:
     runs-on: macos-26
@@ -59,15 +63,29 @@ jobs:
           PY
       - name: Use Modrinth's public API endpoints (compile-time config)
         run: cp packages/app-lib/.env.prod packages/app-lib/.env
-      - name: Next build number (only successful builds create releases)
+      # 1.0.1 ... 1.0.9, 1.1, 1.1.1 ... 1.1.9, 1.2 and so on; 1.9.9 is followed by 2.0.
+      - name: Next version (only successful builds create releases)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LAST=$(gh release list --limit 1000 --json tagName --jq '[.[].tagName | select(startswith("build-")) | ltrimstr("build-") | tonumber] | max // 0')
-          N=$((LAST + 1))
-          echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
-          echo "VITE_BUILD_NUMBER=$N" > apps/app-frontend/.env.production.local
-          echo "Build number: $N"
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags"
+          python3 - "$RUNNER_TEMP/tags" >> "$GITHUB_ENV" <<'PY'
+          import re, sys
+          found = []
+          for tag in open(sys.argv[1]).read().split():
+              m = re.fullmatch(r'v(\d+)\.(\d)(?:\.(\d))?', tag)
+              if m:
+                  found.append(tuple(int(g or 0) for g in m.groups()))
+          if found:
+              a, b, c = max(found)
+              n = a * 100 + b * 10 + c + 1
+              a, b, c = n // 100, n // 10 % 10, n % 10
+          else:
+              a, b, c = 1, 0, 1
+          print(f'APP_VERSION={a}.{b}.{c}')
+          print(f'RELEASE_VERSION={a}.{b}' + (f'.{c}' if c else ''))
+          PY
+          cat "$GITHUB_ENV" | grep VERSION
       - name: Fetch and build Amethyst engine natives
         run: |
           git clone --depth 1 --recursive --shallow-submodules https://github.com/AngelAuraMC/Amethyst-iOS.git engine-src
@@ -119,7 +137,7 @@ jobs:
         run: |
           set -o pipefail
           export CARGO_TERM_COLOR=never
-          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging --config '{"bundle":{"iOS":{"frameworks":["GameController","CoreMotion","AVFoundation","AuthenticationServices","CoreImage","UniformTypeIdentifiers","SafariServices","IOKit"]}}}' 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
+          pnpm dlx @tauri-apps/cli@2 ios build --ci --export-method debugging --config '{"version":"'"$APP_VERSION"'","bundle":{"iOS":{"frameworks":["GameController","CoreMotion","AVFoundation","AuthenticationServices","CoreImage","UniformTypeIdentifiers","SafariServices","IOKit"]}}}' 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "tauri exited non-zero (can be normal after the skipped export)"
         working-directory: apps/app
         env:
           MODRINTH_URL: https://modrinth.com/
@@ -159,6 +177,9 @@ jobs:
           xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E '[[:space:]]_main$' || { echo "main is not exported"; exit 1; }
           for sym in pojavInit pojavCreateContext pojavSwapBuffers pojavMakeCurrent JNI_OnLoad; do
             xcrun dyld_info -exports "$APPDIR/CalciteLauncher" | grep -E "[[:space:]]_$sym\$" || { echo "$sym is not exported"; exit 1; }
+          done
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            /usr/libexec/PlistBuddy -c "Set :$key $RELEASE_VERSION" "$APPDIR/Info.plist"
           done
           # Show Documents (game folders) in the Files app.
           for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
@@ -213,7 +234,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-$BUILD_NUMBER"
+          TAG="v$RELEASE_VERSION"
           gh release create "$TAG" CalciteLauncher-unsigned.ipa CalciteLauncher-Jailbreak.ipa \
-            --title "CalciteLauncher 1.0.0 (build $BUILD_NUMBER)" \
+            --title "CalciteLauncher $RELEASE_VERSION" \
             --notes "Commit ${GITHUB_SHA::7}. CalciteLauncher-unsigned.ipa: for SideStore or LiveContainer (enable JIT with StikDebug). CalciteLauncher-Jailbreak.ipa: for TrollStore, TrollStore Lite, or Filza + AppSync on jailbroken devices; JIT enables itself."

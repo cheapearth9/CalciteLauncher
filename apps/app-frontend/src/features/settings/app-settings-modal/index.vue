@@ -268,8 +268,6 @@ function showInstanceDefaults(tab: InstanceDefaultsTab): void {
 
 defineExpose({ show, showProfile, showFeatureFlags, showSyncedOptions, showInstanceDefaults })
 
-const buildNumber: string = import.meta.env.VITE_BUILD_NUMBER ?? ''
-
 const { progress, version: downloadingVersion } = injectAppUpdateDownloadProgress()
 
 const { data: appInfo } = useQuery({
@@ -371,7 +369,8 @@ const messages = defineMessages({
 						<p class="m-0">
 							{{
 								formatMessage(messages.appVersion, {
-									version: buildNumber ? `${appInfo.version} (build ${buildNumber})` : appInfo.version,
+									// Releases are shown as 1.1 rather than 1.1.0.
+									version: appInfo.version.replace(/^(\d+\.\d+)\.0$/, '$1'),
 								})
 							}}
 						</p>
