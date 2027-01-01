@@ -5,11 +5,14 @@
 				Add <strong class="text-contrast">{{ fileName }}</strong> to which instance?
 			</p>
 			<div class="flex max-h-64 flex-col gap-2 overflow-y-auto">
-				<ButtonStyled v-for="instance in instances" :key="instance.id">
-					<button :disabled="busy" @click="install(instance.id)">
-						{{ instance.name }} ({{ instance.loader }} {{ instance.game_version }})
-					</button>
-				</ButtonStyled>
+				<Button
+					v-for="instance in instances"
+					:key="instance.id"
+					:disabled="busy"
+					@click="install(instance.id)"
+				>
+					{{ instance.name }} ({{ instance.loader }} {{ instance.game_version }})
+				</Button>
 				<p v-if="instances.length === 0" class="m-0">
 					Create an instance first, then share the file again.
 				</p>
@@ -19,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonStyled, injectNotificationManager, NewModal } from '@modrinth/ui'
+import { Button, injectNotificationManager, NewModal } from '@modrinth/ui'
 import { invoke } from '@tauri-apps/api/core'
 import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 
