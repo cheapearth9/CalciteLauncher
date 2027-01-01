@@ -1623,6 +1623,11 @@ async fn launch_ios_engine(
     let java_major = get_recommended_java_major_version(version_info);
     let mut java_all: Vec<String> = java_args.to_vec();
     java_all.retain(|a| !a.starts_with("-Xmx") && !a.starts_with("-Xms"));
+    // Java 8's optimising compiler (C2) runs out of native memory here and kills
+    // the game during startup (seen with Forge 1.8.9), so stop at C1.
+    if java_major == 8 && !java_all.iter().any(|a| a.contains("TieredStopAtLevel")) {
+        java_all.push("-XX:TieredStopAtLevel=1".to_string());
+    }
     // Force the log4j config directly (the engine's own logging hook was not enough).
     if let Some(exe_dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
         let xml = exe_dir.join("log4j-rce-patch-1.12.xml");
