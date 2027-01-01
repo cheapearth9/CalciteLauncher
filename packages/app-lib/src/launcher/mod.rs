@@ -1635,6 +1635,16 @@ async fn launch_ios_engine(
             java_all.push(format!("-Dlog4j.configurationFile={}", xml.to_string_lossy()));
         }
     }
+    // Java 8 has no "osxui" on iOS: replace the macOS look and feel (see
+    // engine/java/aqua), otherwise mods such as FDPClient crash at startup.
+    if java_major == 8
+        && let Some(exe_dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf()))
+    {
+        let jar = exe_dir.join("calcite_aqua.jar");
+        if jar.is_file() {
+            java_all.push(format!("-Xbootclasspath/p:{}", jar.to_string_lossy()));
+        }
+    }
     // Forge/NeoForge: run recorded install processors inside the game JVM first.
     let version_dir = state.directories.version_dir(version_jar);
     let spec_src = version_dir.join("calcite_processors.spec");
