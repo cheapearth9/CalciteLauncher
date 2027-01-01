@@ -194,6 +194,8 @@ jobs:
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
           cp "$GITHUB_WORKSPACE"/amethyst-bundle/*.js "$APPDIR/" 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/amethyst-bundle/calcite_aqua.jar "$APPDIR/"
+          # The engine's on-screen mouse pointer; without it the cursor is invisible.
+          cp "$GITHUB_WORKSPACE"/engine-src/Natives/Assets.xcassets/MousePointer.imageset/mouse_pointer.png "$APPDIR/MousePointer.png"
           cp "$GITHUB_WORKSPACE"/engine-src/Natives/resources/log4j-rce-patch-*.xml "$APPDIR/" 2>/dev/null || true
           for d in "$GITHUB_WORKSPACE"/engine-src/Natives/resources/*.lproj; do
             n=$(basename "$d")
