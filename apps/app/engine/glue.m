@@ -561,3 +561,63 @@ void calcite_open_folder(const char *cpath) {
         }];
     });
 }
+
+// ---- Files shared to the app -> Documents/CalciteLauncher/imports ----
+// The launcher UI watches that folder and asks where to install each file.
+static void calcite_import_url(NSURL *url) {
+    if (!url.isFileURL) return;
+    NSString *ext = url.pathExtension.lowercaseString;
+    if (![@[@"jar", @"mrpack", @"zip"] containsObject:ext]) return;
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *dir = [docs stringByAppendingPathComponent:@"CalciteLauncher/imports"];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    if ([url.path.stringByResolvingSymlinksInPath hasPrefix:dir.stringByResolvingSymlinksInPath]) return;
+    // The access granted by the share sheet belongs to this NSURL object.
+    BOOL scoped = [url startAccessingSecurityScopedResource];
+    NSString *dest = [dir stringByAppendingPathComponent:url.lastPathComponent];
+    NSString *partial = [dest stringByAppendingString:@".partial"];
+    [fm removeItemAtPath:partial error:nil];
+    NSError *error = nil;
+    if ([fm copyItemAtPath:url.path toPath:partial error:&error]) {
+        [fm removeItemAtPath:dest error:nil];
+        [fm moveItemAtPath:partial toPath:dest error:nil];
+        // "Copy to" leaves its own copy in Documents/Inbox.
+        if ([url.path.stringByDeletingLastPathComponent.lastPathComponent isEqualToString:@"Inbox"])
+            [fm removeItemAtPath:url.path error:nil];
+    } else {
+        NSLog(@"[Import] could not copy %@: %@", url.lastPathComponent, error);
+    }
+    if (scoped) [url stopAccessingSecurityScopedResource];
+}
+
+@interface CalciteImportHooks : NSObject
+@end
+@implementation CalciteImportHooks
++ (void)load {
+    // Scene-based delivery: the app framework reads the URL from this object.
+    Method getter = class_getInstanceMethod(UIOpenURLContext.class, @selector(URL));
+    if (getter) {
+        NSURL *(*original)(id, SEL) = (void *)method_getImplementation(getter);
+        method_setImplementation(getter, imp_implementationWithBlock(^NSURL *(id context) {
+            NSURL *url = original(context, @selector(URL));
+            calcite_import_url(url);
+            return url;
+        }));
+    }
+    // Delegate-based delivery, used when the app has no scene manifest.
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidFinishLaunchingNotification
+        object:nil queue:nil usingBlock:^(NSNotification *note) {
+        id delegate = UIApplication.sharedApplication.delegate;
+        SEL sel = @selector(application:openURL:options:);
+        Method open = class_getInstanceMethod([delegate class], sel);
+        if (!open) return;
+        void (*original)(id, SEL, id, id, id) = (void *)method_getImplementation(open);
+        method_setImplementation(open, imp_implementationWithBlock(^BOOL(id me, UIApplication *app, NSURL *url, NSDictionary *options) {
+            calcite_import_url(url);
+            original(me, sel, app, url, options);
+            return YES;
+        }));
+    }];
+}
+@end

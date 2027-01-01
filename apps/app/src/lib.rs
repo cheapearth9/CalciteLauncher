@@ -95,6 +95,65 @@ unsafe extern "C" {
     fn calcite_airplay_set(enabled: bool);
 }
 
+/// Files shared to the app (or dropped into the folder) waiting to be installed.
+#[tauri::command]
+fn ios_pending_imports() -> Vec<String> {
+    #[cfg(target_os = "ios")]
+    if let Some(dir) = ios_imports_dir() {
+        let _ = std::fs::create_dir_all(&dir);
+        return std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.extension()
+                    .and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| {
+                        ["jar", "mrpack", "zip"]
+                            .contains(&ext.to_ascii_lowercase().as_str())
+                    })
+            })
+            .map(|path| path.to_string_lossy().into_owned())
+            .collect();
+    }
+    Vec::new()
+}
+
+/// Takes a file out of the queue: deletes it once installed, otherwise moves it
+/// to `imports/done` so it is not lost. Returns the new path.
+#[tauri::command]
+fn ios_finish_import(path: String, installed: bool) -> Option<String> {
+    #[cfg(target_os = "ios")]
+    {
+        let source = std::path::PathBuf::from(&path);
+        let dir = ios_imports_dir()?;
+        if source.parent() != Some(dir.as_path()) {
+            return None;
+        }
+        if installed {
+            let _ = std::fs::remove_file(&source);
+            return None;
+        }
+        let done = dir.join("done");
+        std::fs::create_dir_all(&done).ok()?;
+        let target = done.join(source.file_name()?);
+        std::fs::rename(&source, &target).ok()?;
+        return Some(target.to_string_lossy().into_owned());
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = (path, installed);
+        None
+    }
+}
+
+#[cfg(target_os = "ios")]
+fn ios_imports_dir() -> Option<std::path::PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    Some(std::path::PathBuf::from(home).join("Documents/CalciteLauncher/imports"))
+}
+
 /// Small iOS-only string settings (renderer, resolution). Empty string = default.
 #[tauri::command]
 fn ios_setting_get(key: String) -> String {
@@ -447,6 +506,8 @@ pub fn run() {
             is_mobile,
             ios_airplay_get,
             ios_setting_get,
+            ios_pending_imports,
+            ios_finish_import,
             ios_setting_set,
             ios_airplay_set,
             are_updates_enabled,

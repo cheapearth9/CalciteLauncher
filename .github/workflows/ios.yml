@@ -187,6 +187,8 @@ jobs:
           for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
             /usr/libexec/PlistBuddy -c "Add :$key bool true" "$APPDIR/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :$key true" "$APPDIR/Info.plist"
           done
+          # Lets Files / the share sheet offer CalciteLauncher for mods and modpacks.
+          python3 apps/app/engine/file_types.py "$APPDIR/Info.plist"
           mkdir -p "$APPDIR/java_runtimes"
           cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/libs "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo "$GITHUB_WORKSPACE"/amethyst-bundle/libs_caciocavallo17 "$APPDIR/" || true
           mkdir -p "$APPDIR/Frameworks" && cp -R "$GITHUB_WORKSPACE"/amethyst-bundle/Frameworks/* "$APPDIR/Frameworks/" || true
